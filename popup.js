@@ -41,6 +41,11 @@
   if (q.get('popup') === '0') { CFG.enabled = false; }
   if (q.get('popup') === '1') { CFG.enabled = true; }
   if (q.get('delay')) CFG.delay = parseFloat(q.get('delay'));
+  if (q.get('os')) CFG.os = q.get('os');
+  var PV = q.get('popup');
+  /* explicit variant link (?popup=peacock-charge) = demo/test -> device gate off;
+     koi param nahi / ?popup=rotate = production behaviour (os gate as configured) */
+  if (PV && PV !== '0' && PV !== '1' && PV !== 'rotate') CFG.os = 'any';
 
   var shown = false, armed = false, timer = null, interacted = false;
 
@@ -72,9 +77,9 @@
 
   /* ---------- css ---------- */
   var CSS = `
-  .lp-wrap{position:fixed;inset:0;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
-  .lp-wrap.on{display:block}
-  .lp-bg{position:absolute;inset:0;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(3px) saturate(.8);backdrop-filter:blur(3px) saturate(.8)}
+  .lp-wrap{position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
+  .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px}
+  .lp-bg{position:absolute;inset:0;background:rgba(0,0,0,.58);-webkit-backdrop-filter:blur(7px) saturate(.75);backdrop-filter:blur(7px) saturate(.75)}
   .lp-noblur .lp-bg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.30)}
 
   /* iOS Messages banner */
@@ -93,7 +98,7 @@
   .lp-ban-b b{font-weight:600}
 
   /* iOS UIAlertController */
-  .lp-al{position:absolute;left:50%;top:50%;width:272px;max-width:calc(100% - 40px);margin-left:-136px;margin-top:-96px;
+  .lp-al{position:relative;width:272px;max-width:100%;flex:0 1 auto;
     border-radius:14px;overflow:hidden;background:rgba(249,249,249,.88);
     -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
     box-shadow:0 24px 60px rgba(0,0,0,.42),0 0 0 .5px rgba(0,0,0,.12);
@@ -117,7 +122,9 @@
   .lp-btn:active{background:rgba(0,0,0,.07)}
   .lp-wrap.win .lp-al{border-radius:8px}.lp-wrap.win .lp-ban{border-radius:8px}
 
-  @media (max-width:360px){.lp-al{width:260px;margin-left:-130px}}
+  @media (max-width:360px){.lp-al{width:260px}}
+  /* desktop: banner ko phone-width rakho, warna poori screen par phaila hua fake lagta hai */
+  @media (min-width:560px){.lp-ban{left:50%;right:auto;width:392px;margin-left:-196px;top:12px;border-radius:20px}}
   @media (prefers-reduced-motion:reduce){.lp-ban,.lp-al{transition:none}}
   `;
 
@@ -164,6 +171,7 @@
       wrap.classList.remove('on');
       shown = false;
       try { document.documentElement.style.overflow = ''; } catch (e) {}
+      exitFS();
     });
     wrap.querySelector('.lp-btn.pri').addEventListener('click', function () {
       triTone();
@@ -199,6 +207,12 @@
     if (f && !document.fullscreenElement && !document.webkitFullscreenElement) {
       try { var p = f.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {}
     }
+    /* iPhone Safari me element-fullscreen API hi nahi hota — tab bhi page
+       poora viewport cover karta hai (.lp-wrap 100dvh), address bar ke neeche kuch nahi dikhta */
+  }
+  function exitFS() {
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+    try { if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {}
   }
 
   /* ---------- open ---------- */
@@ -240,8 +254,8 @@
   ['click', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
     window.addEventListener(ev, function () { interacted = true; }, { passive: true, once: true });
   });
-  document.addEventListener('touchstart', function () { interacted = true; goFS(); }, { passive: true, once: true });
-  document.addEventListener('click', function () { interacted = true; goFS(); }, { once: true });
+  /* NOTE: pehle yahan first-click par goFS() tha — isse Android/PC par "kahin bhi click =
+     fullscreen par kuch nahi" wala bug aata tha. Ab fullscreen sirf popup khulne par. */
 
   if (CFG.escapeLock) {
     document.addEventListener('keydown', function (e) {
