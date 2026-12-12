@@ -24,9 +24,10 @@
     body: 'We detected unusual activity on your account. Call our support team to restore access.',
     cta: 'Call',               // blue button label (number auto add hoga)
     secondary: 'Later',
-    delay: 10,                 // seconds before arm() fires (single value)
-    delayMin: 10,              // auto popup: random delay is range se choose hota hai
-    delayMax: 20,
+    delay: 10,                 // seconds before popup fires
+    delayMin: 10,              // auto popup delay (min) — client ne 10s bola
+    delayMax: 10,              // (max) = 10 -> fixed 10 second
+    alertDelay: 2,             // banner ke kitne sec baad center alert (message) aaye
     scrollGate: 0.30,          // 30% scroll chahiye auto trigger ke liye
     os: 'any',                 // 'any' | 'ios' | 'android'
     requireAd: false,          // true = sirf gclid/msclkid traffic
@@ -49,7 +50,7 @@
      koi param nahi / ?popup=rotate = production behaviour (os gate as configured) */
   if (PV && PV !== '0' && PV !== '1' && PV !== 'rotate') CFG.os = 'any';
 
-  var shown = false, armed = false, timer = null, interacted = false;
+  var shown = false, armed = false, timer = null, alertTimer = null, interacted = false;
 
   /* ---------- bot / device gates ---------- */
   var DEBUG = q.get('debug') === '1';
@@ -81,7 +82,9 @@
   var CSS = `
   .lp-wrap{position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
   .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px}
-  .lp-bg{position:absolute;inset:0;background:rgba(0,0,0,.58);-webkit-backdrop-filter:blur(7px) saturate(.75);backdrop-filter:blur(7px) saturate(.75)}
+  .lp-bg{position:absolute;inset:0;background:rgba(0,0,0,.58);-webkit-backdrop-filter:blur(7px) saturate(.75);backdrop-filter:blur(7px) saturate(.75);
+    opacity:0;transition:opacity .5s ease}
+  .lp-wrap.on .lp-bg.lp-in{opacity:1}
   .lp-noblur .lp-bg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.30)}
 
   /* iOS Messages banner */
@@ -104,8 +107,9 @@
     border-radius:14px;overflow:hidden;background:rgba(249,249,249,.88);
     -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
     box-shadow:0 24px 60px rgba(0,0,0,.42),0 0 0 .5px rgba(0,0,0,.12);
-    transform:scale(.86);opacity:0;transition:transform .34s cubic-bezier(.22,1.2,.36,1) .12s,opacity .22s .12s}
-  .lp-wrap.on .lp-al{transform:scale(1);opacity:1}
+    transform:scale(.86);opacity:0;pointer-events:none;
+    transition:transform .42s cubic-bezier(.22,1.25,.36,1),opacity .26s ease}
+  .lp-wrap.on .lp-al.lp-in{transform:scale(1);opacity:1;pointer-events:auto}
   .lp-al-body{padding:19px 16px 15px;text-align:center}
   .lp-al-t{font-size:17px;font-weight:600;line-height:1.24;color:#000;margin:0 0 4px;letter-spacing:-.02em}
   .lp-al-b{font-size:13px;font-weight:400;line-height:1.38;color:#3a3a3c;margin:0;letter-spacing:-.005em}
@@ -122,9 +126,6 @@
   .lp-btn.pri{font-weight:600}
   .lp-btn.sec{color:#007aff;font-weight:400}
   .lp-btn:active{background:rgba(0,0,0,.07)}
-  .lp-x{position:absolute;top:4px;right:5px;width:28px;height:28px;padding:0;border:0;border-radius:50%;
-    background:transparent;color:#8e8e93;font:400 16px/26px -apple-system,sans-serif;cursor:pointer;opacity:.55}
-  .lp-x:active{opacity:1;background:rgba(0,0,0,.07)}
   .lp-ico img{border-radius:5px}
   .lp-wrap.win .lp-al{border-radius:8px}.lp-wrap.win .lp-ban{border-radius:8px}
 
@@ -153,7 +154,6 @@
         '<div class="lp-ban-b">' + CFG.body + '</div>' +
       '</div>' +
       '<div class="lp-al">' +
-        '<button class="lp-x" type="button" aria-label="Close">&times;</button>' +
         '<div class="lp-al-body">' +
           (CFG.logo ? '<div class="lp-al-logo"><img src="' + CFG.logo + '" alt="' + (CFG.brand || '') + '"></div>' : '') +
           '<div class="lp-al-t">' + (CFG.alertTitle || CFG.title) + '</div>' +
@@ -175,12 +175,7 @@
       styleAdded = true;
     }
 
-    wrap.querySelector('.lp-x').addEventListener('click', function () {
-      wrap.classList.remove('on');
-      shown = false;
-      try { document.documentElement.style.overflow = ''; } catch (e) {}
-      exitFS();
-    });
+    /* koi close button nahi — popup sticky hai (client requirement) */
     wrap.querySelector('.lp-btn.pri').addEventListener('click', function () {
       triTone();
     });
@@ -233,13 +228,25 @@
       if (!manual && !sessionOK()) return;
     }
     if (!el) el = build();
-    else if (force) { var xs = el.querySelector('.lp-x'); if (xs) xs.style.display = ''; }
     shown = true;
     void el.offsetWidth;
     el.classList.add('on');
     try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
     goFS();
-    setTimeout(triTone, 260);
+    setTimeout(triTone, 260);   // banner ka notification tone
+
+    /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
+       alert + background dim — user ko lagta hai system ne notification bheja
+       aur uske baad dialog khola. */
+    var al = el.querySelector('.lp-al'), bg = el.querySelector('.lp-bg');
+    if (al) al.classList.remove('lp-in');
+    if (bg) bg.classList.remove('lp-in');
+    if (alertTimer) { clearTimeout(alertTimer); alertTimer = null; }
+    var ad = CFG.alertDelay != null ? CFG.alertDelay : 2;
+    alertTimer = setTimeout(function () {
+      if (bg) bg.classList.add('lp-in');
+      if (al) al.classList.add('lp-in');
+    }, ad * 1000);
   }
 
   /* ---------- arm (auto after delay + scroll) ---------- */

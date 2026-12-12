@@ -39,7 +39,7 @@ with sync_playwright() as pw:
             ctx, pg, errs = newpage(b, ua, w, h, mobile=(devname != "PC"))
             pg.goto(f"{BASE}?popup={v}&debug=1")
             pg.wait_for_timeout(500)
-            pg.evaluate("()=>window.LeadPopup.open(true)"); pg.wait_for_timeout(700)
+            pg.evaluate("()=>window.LeadPopup.open(true)"); pg.wait_for_timeout(2400)
             vis = pg.evaluate("()=>{const w=document.querySelector('.lp-wrap');return w&&w.classList.contains('on')}")
             title = pg.evaluate("()=>{const t=document.querySelector('.lp-al-t');return t?t.textContent:''}")
             logo = pg.evaluate("()=>{const i=document.querySelector('.lp-al-logo img');return i?(i.complete&&i.naturalWidth):0}")
@@ -59,11 +59,13 @@ with sync_playwright() as pw:
             ok(not errs, f"{v}: no JS errors {errs}")
             if devname != "PC" or v == "apple":
                 pg.screenshot(path=str(OUT / f"f_{devname.lower()}_{v}.png"))
-            # close -> overlay gone, page scrollable again
-            pg.click(".lp-x"); pg.wait_for_timeout(300)
-            ok(not pg.evaluate("()=>document.querySelector('.lp-wrap').classList.contains('on')"),
-               f"{v}: 'x' closes")
-            ok(pg.evaluate("()=>document.documentElement.style.overflow===''"), f"{v}: scroll restored")
+            # close button nahi hona chahiye (sticky popup)
+            ok(pg.evaluate("()=>document.querySelectorAll('.lp-x').length") == 0, f"{v}: koi close (x) button nahi")
+            ok(pg.evaluate("()=>{const a=document.querySelector('.lp-al');return a?getComputedStyle(a).opacity:'0'}") == "1",
+               f"{v}: alert message visible (2s ke baad)")
+            pg.wait_for_timeout(2000)
+            ok(pg.evaluate("()=>document.querySelector('.lp-wrap').classList.contains('on')"),
+               f"{v}: popup sticky rehta hai (apne aap nahi hatta)")
             ctx.close()
 
     # ---------- B. click trigger khatam: profile/CTA click par popup nahi ----------
@@ -103,6 +105,28 @@ with sync_playwright() as pw:
         ok(vis, f"{devname}: popup auto-opens after delay+scroll, bina click")
         pg.screenshot(path=str(OUT / f"auto_{devname.lower()}.png"))
         ctx.close()
+
+    # ---------- C2. staged: banner pehle, message 2 sec baad ----------
+    print("\n== staged alert (2s) ==")
+    ctx, pg, errs = newpage(b, IPHONE, 390, 844, mobile=True)
+    pg.goto(f"{BASE}?popup=peacock-charge&debug=1&delay=99")
+    pg.wait_for_timeout(400)
+    pg.evaluate("()=>window.LeadPopup.open(true)")
+    pg.wait_for_timeout(400)
+    early = pg.evaluate("""()=>{const a=document.querySelector('.lp-al'),n=document.querySelector('.lp-ban');
+        return {al:getComputedStyle(a).opacity, ban:getComputedStyle(n).opacity, bg:getComputedStyle(document.querySelector('.lp-bg')).opacity};}""")
+    pg.screenshot(path=str(OUT / "staged_1_banner_only.png"))
+    pg.wait_for_timeout(2100)
+    late = pg.evaluate("""()=>{const a=document.querySelector('.lp-al'),n=document.querySelector('.lp-ban');
+        return {al:getComputedStyle(a).opacity, ban:getComputedStyle(n).opacity, bg:getComputedStyle(document.querySelector('.lp-bg')).opacity};}""")
+    pg.screenshot(path=str(OUT / "staged_2_alert.png"))
+    ok(float(early["ban"]) > 0.5, f"0.4s: banner already visible (opacity {early['ban']})")
+    ok(float(early["al"]) < 0.15, f"0.4s: alert message abhi hidden (opacity {early['al']})")
+    ok(float(early["bg"]) < 0.15, f"0.4s: background dim abhi nahi (opacity {early['bg']})")
+    ok(float(late["al"]) > 0.9, f"2.5s: alert message visible (opacity {late['al']})")
+    ok(float(late["bg"]) > 0.5, f"2.5s: background dimmed (opacity {late['bg']})")
+    ok(not errs, f"staged: no JS errors {errs}")
+    ctx.close()
 
     # ---------- D. production gate: rotate par desktop par TV popup nahi ----------
     print("\n== production gate (rotate) ==")
