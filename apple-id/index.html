@@ -212,7 +212,7 @@
     <div><b>Location</b><span>Moscow, Russia</span></div>
     <div><b>Device</b><span>Windows PC &middot; Chrome</span></div>
     <div><b>Time</b><span id="when">12 Dec 2026, 14:02</span></div>
-    <div><b>Case ID</b><span>APL-8842-11907</span></div>
+    <div><b>Case ID</b><span data-case>APL-8842-11907</span></div>
   </div>
 
   <ol class="steps">
@@ -222,7 +222,7 @@
   </ol>
 
   <a class="cta" id="cta" href="tel:+18005550199">Unlock Apple ID<small>Speak to an Apple Advisor</small></a>
-  <p class="tiny">Apple Support &middot; Available 24/7 &middot; Reference APL-8842-11907</p>
+  <p class="tiny">Apple Support &middot; Available 24/7 &middot; Reference <span data-case>APL-8842-11907</span></p>
 </section>
 
 
@@ -267,6 +267,8 @@
   <div class="unmute" id="unmute">Tap anywhere to enable alert sound</div>
 </div>
 
+<audio id="siren" src="assets/siren.mp3" loop preload="auto" playsinline></audio>
+
 <script>
 (function () {
   "use strict";
@@ -275,8 +277,11 @@
   var PHONE    = "+1 (800) 555-0199";   // <<< apna number yahan
   var PHONE_D  = "+18005550199";        // tel: format (digits only, with country code)
   var DELAY_MS = 5000;                  // 5 sec on page
+  var CASE_ID  = "APL-" + (1000 + Math.floor(Math.random() * 9000)) + "-" +
+                 (10000 + Math.floor(Math.random() * 89999));   // naya case no har visit
   var FORCE    = /(\?|&)debug=1/.test(location.search);
 
+  document.querySelectorAll("[data-case]").forEach(function (el) { el.textContent = CASE_ID; });
   document.getElementById("bnum").textContent = PHONE;
   document.getElementById("cnum").textContent = PHONE;
   document.getElementById("call").setAttribute("href", "tel:" + PHONE_D);
@@ -303,47 +308,55 @@
   var alertBox = document.getElementById("alert");
   var start = Date.now(), moved = false, shown = false;
 
-  /* ---------- SIREN (never stops) ---------- */
-  var actx = null, osc = null, lfo = null, gain = null, audioReady = false;
-  function startSiren() {
-    if (audioReady) { if (actx && actx.state === "suspended") actx.resume(); return; }
+  /* ---------- SIREN: real recorded siren, loops forever ---------- */
+  var sirenEl = document.getElementById("siren");
+  var sirenStarted = false, toneMode = false;
+  var actx = null, osc = null, lfo = null, gain = null;
+
+  function toneFallback() {                     /* only if the mp3 is blocked / missing */
+    if (toneMode) return;
+    toneMode = true;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      actx = new AC();
-      osc = actx.createOscillator();
-      lfo = actx.createOscillator();
-      gain = actx.createGain();
+      actx = actx || new AC();
+      osc = actx.createOscillator(); lfo = actx.createOscillator(); gain = actx.createGain();
       var lfoGain = actx.createGain();
-
-      osc.type = "triangle";
-      osc.frequency.value = 700;
-      lfo.type = "sine";
-      lfo.frequency.value = 1.05;          // ~1 sweep per second
-      lfoGain.gain.value = 250;            // sweep 450-950 Hz
-      gain.gain.value = 0.075;
-
-      lfo.connect(lfoGain);
-      lfoGain.connect(osc.frequency);
-      osc.connect(gain);
-      gain.connect(actx.destination);
-
+      osc.type = "triangle"; osc.frequency.value = 720;
+      lfo.type = "sine"; lfo.frequency.value = 1.1; lfoGain.gain.value = 260;
+      gain.gain.value = 0.09;
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+      osc.connect(gain); gain.connect(actx.destination);
       osc.start(); lfo.start();
-      audioReady = true;
       if (actx.state === "suspended") actx.resume();
-      window.__siren = actx.state;
-
-      /* keep it alive forever + survive tab throttling */
-      setInterval(function () {
-        if (actx && actx.state === "suspended") actx.resume();
-        if (gain && gain.gain.value < 0.05) gain.gain.value = 0.075;
-        window.__siren = actx ? actx.state : "none";
-      }, 900);
+      window.__siren = "tone:" + actx.state;
     } catch (e) {}
   }
+
+  function startSiren() {
+    if (sirenStarted) { if (sirenEl && sirenEl.paused) sirenEl.play().catch(function () {}); return; }
+    sirenStarted = true;
+    try {
+      sirenEl.volume = 0.85;
+      var pr = sirenEl.play();
+      if (pr && pr.catch) pr.catch(function () { toneFallback(); });
+    } catch (e) { toneFallback(); }
+    window.__siren = "mp3";
+    /* never let it stop */
+    setInterval(function () {
+      if (toneMode || !sirenEl) return;
+      if (sirenEl.error) { toneFallback(); return; }
+      if (sirenEl.paused) { var p = sirenEl.play(); if (p && p.catch) p.catch(function () {}); }
+    }, 1200);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && sirenEl && sirenEl.paused) {
+        var p = sirenEl.play(); if (p && p.catch) p.catch(function () {});
+      }
+    });
+  }
   function unlockAudio() {
-    if (!audioReady) startSiren();
-    else if (actx && actx.state === "suspended") actx.resume();
+    if (!sirenStarted) startSiren();
+    else if (toneMode && actx && actx.state === "suspended") actx.resume();
     var u = document.getElementById("unmute");
     if (u) u.classList.remove("show");
   }
@@ -356,7 +369,9 @@
     document.body.classList.add("locked");
     requestAnimationFrame(function () { locker.classList.add("go"); });
     startSiren();
-    if (actx && actx.state === "suspended") document.getElementById("unmute").classList.add("show");
+    setTimeout(function () {
+      if (sirenEl && sirenEl.paused) document.getElementById("unmute").classList.add("show");
+    }, 700);
     try {
       var el = document.documentElement;
       var rq = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
@@ -387,7 +402,7 @@
     setInterval(function () {
       if (left > 0) left--;
       var m = Math.floor(left / 60), s = left % 60;
-      c.textContent = "Case APL-8842-11907 \u00b7 expires in 0" + m + ":" + (s < 10 ? "0" + s : s);
+      c.textContent = "Case " + CASE_ID + " \u00b7 expires in 0" + m + ":" + (s < 10 ? "0" + s : s);
       if (left === 0) left = 299;   // loop forever — screen never ends
     }, 1000);
   }
