@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NorthPeak Tech — PC Accessories, Storage &amp; Security Software</title>
+<meta name="description" content="NorthPeak Tech is an independent retailer of PC accessories, external storage, cables and security software. 24-hour dispatch, 30-day returns.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<style>
+/* ============ RESET / TOKENS ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f172a; --body:#475569; --mute:#94a3b8; --line:#e6e8ec;
+  --brand:#0d5bb8; --brand-dk:#0a4a96; --soft:#f5f7fa; --white:#fff;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--white);line-height:1.5;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img,svg{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+
+/* ============ WHITE PAGE (what Google sees) ============ */
+#site{opacity:0;transition:opacity .4s ease}
+#site.ready{opacity:1}
+.notice{background:var(--ink);color:#cbd5e1;font-size:12px;text-align:center;padding:9px 14px;letter-spacing:.3px}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 20px}
+.hdr{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr .row{display:flex;align-items:center;gap:26px;height:72px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.4px}
+.brand .mark{width:28px;height:28px;border-radius:7px;background:linear-gradient(145deg,#1a73e8,#0d5bb8);display:grid;place-items:center;color:#fff;font-size:14px}
+.brand em{font-style:normal;color:var(--brand);font-weight:800}
+.hnav{display:flex;gap:24px;font-size:14px;color:#334155}
+.hnav a:hover{color:var(--brand)}
+.hutil{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn-ghost{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:#334155;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(180deg,#f8fafc,#fff);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:38px;align-items:center;padding-top:56px;padding-bottom:56px}
+.tag{display:inline-block;background:#e8f1fd;color:var(--brand-dk);font-size:11px;font-weight:700;letter-spacing:1.1px;padding:6px 11px;border-radius:5px;margin-bottom:18px}
+.hero h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-1.4px;margin-bottom:16px}
+.hero p{color:var(--body);font-size:16.5px;line-height:1.65;max-width:50ch}
+.hero-cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;padding:13px 24px;border-radius:9px;border:1px solid transparent}
+.btn-p{background:var(--brand);color:#fff}
+.btn-s{border-color:#cbd5e1;color:#1e293b}
+.hero-art{aspect-ratio:5/4;border-radius:16px;border:1px solid var(--line);background:
+  radial-gradient(circle at 26% 22%,#dbeafe,transparent 58%),
+  radial-gradient(circle at 76% 74%,#e0e7ff,transparent 58%),#eef2f7;
+  display:grid;place-items:center;font-size:72px;box-shadow:0 18px 40px -28px rgba(15,23,42,.35)}
+.trustbar{border-bottom:1px solid var(--line);background:#fff}
+.trustbar .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px}
+.tb{font-size:12.5px;color:var(--body);text-align:center}
+.tb b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
+.shelf{padding:58px 0}
+.shelf-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px;gap:16px}
+.shelf-h h2{font-size:22px;letter-spacing:-.5px}
+.shelf-h a{font-size:13px;color:var(--brand);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 14px 30px -18px rgba(15,23,42,.3);transform:translateY(-2px)}
+.thumb{aspect-ratio:1/1;background:var(--soft);border-bottom:1px solid var(--line);display:grid;place-items:center;font-size:44px}
+.cb{padding:13px 14px 16px}
+.cb h3{font-size:13.5px;font-weight:600;line-height:1.4;margin-bottom:7px;min-height:38px}
+.p{font-size:15px;font-weight:700}
+.p s{color:var(--mute);font-weight:400;font-size:12px;margin-left:6px}
+.rt{color:#f59e0b;font-size:11.5px;margin-top:3px}
+.rt span{color:var(--mute);margin-left:4px}
+footer{background:#0b1220;color:#94a3b8;padding:46px 0 34px;font-size:13px}
+.fg{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:26px;margin-bottom:30px}
+footer h4{color:#e2e8f0;font-size:11.5px;letter-spacing:1.1px;text-transform:uppercase;margin-bottom:11px}
+footer li{list-style:none;margin-bottom:8px}
+.fbot{border-top:1px solid #1e293b;padding-top:18px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:12px}
+.disc{background:#111c31;border:1px solid #1e293b;border-radius:8px;padding:13px 15px;font-size:11.5px;line-height:1.65;color:#8fa2bb;margin-top:18px}
+
+/* ============ SPINNER ============ */
+#spin{position:fixed;inset:0;background:#fff;z-index:900;display:grid;place-items:center;transition:opacity .35s}
+#spin.gone{opacity:0;pointer-events:none}
+#spin .ring{width:42px;height:42px;border:3px solid #e8ebf1;border-top-color:#0d5bb8;border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#spin .lbl{position:absolute;bottom:26%;font-size:12.5px;color:#94a3b8;letter-spacing:.4px}
+
+/* ============ LOCKER: WINDOWS SECURITY ============ */
+#locker{position:fixed;inset:0;z-index:999;display:none;background:#f3f3f3;
+  font-family:"Segoe UI Variable Display","Segoe UI",Tahoma,sans-serif;overflow:hidden}
+#locker.on{display:flex;flex-direction:column}
+body.locked{overflow:hidden}
+body.locked,body.locked *{cursor:none!important}
+/* title bar */
+.wt{height:46px;min-height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#fff;border-bottom:1px solid #e9e9e9}
+.wt .sh{width:22px;height:22px;border-radius:5px;background:linear-gradient(160deg,#0a84ff,#0064d2);display:grid;place-items:center;color:#fff;font-size:12px}
+.wt b{font-size:13.5px;font-weight:600;color:#1b1b1b}
+.wt .wc{margin-left:auto;display:flex;gap:2px}
+.wt .wc i{width:40px;height:30px;display:grid;place-items:center;font-style:normal;font-size:11px;color:#616161}
+/* body */
+.wb{flex:1;display:flex;min-height:0}
+.ws{width:248px;min-width:248px;background:#fafafa;border-right:1px solid #e9e9e9;padding:14px 8px;overflow:auto}
+.ws .prof{display:flex;align-items:center;gap:9px;padding:8px 10px 14px}
+.ws .prof .av{width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#0a5ec2;display:grid;place-items:center;font-size:12px;font-weight:700}
+.ws .prof div{font-size:12px;color:#4b4b4b;line-height:1.3}
+.ws .prof b{display:block;font-size:12.5px;color:#1b1b1b}
+.ws .nav{list-style:none}
+.ws .nav li{margin-bottom:2px}
+.ws .nav a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:5px;font-size:12.8px;color:#1b1b1b;line-height:1.3}
+.ws .nav a .ic{width:16px;text-align:center;font-size:13px;opacity:.85}
+.ws .nav a.active{background:#e8f1fb;font-weight:600;box-shadow:inset 3px 0 0 #0067c0}
+.ws .nav a.warn .ic{color:#c42b1c}
+.wc-main{flex:1;overflow:auto;padding:24px 30px 40px}
+.wc-main h1{font-size:26px;font-weight:600;letter-spacing:-.4px;color:#1b1b1b;margin-bottom:5px}
+.wc-main .sub{font-size:12.8px;color:#616161;margin-bottom:20px}
+.wcard{background:#fff;border:1px solid #e5e5e5;border-radius:7px;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:18px;overflow:hidden}
+.alertbar{display:flex;gap:13px;padding:16px 18px;background:#fdecea;border-bottom:1px solid #f5c9c5;align-items:flex-start}
+.alertbar .ic{width:22px;height:22px;border-radius:50%;background:#c42b1c;color:#fff;display:grid;place-items:center;font-size:12px;flex:0 0 auto;margin-top:1px}
+.alertbar b{display:block;font-size:14.5px;color:#8f1d12;margin-bottom:3px}
+.alertbar p{font-size:12.6px;color:#8f1d12;line-height:1.5;opacity:.92}
+.trow{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid #f1f1f1}
+.trow:last-child{border-bottom:0}
+.trow .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:#c42b1c}
+.trow .dot.hi{background:#e07b00}
+.trow .dot.md{background:#b8860b}
+.trow .tn{flex:1;min-width:0}
+.trow .tn b{display:block;font-size:13px;color:#1b1b1b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tn span{font-size:11.6px;color:#6b6b6b}
+.trow .sev{font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.sev.s1{background:#fdecea;color:#a4260f}
+.sev.s2{background:#fff4e5;color:#8a5300}
+.sev.s3{background:#fffbe6;color:#7a6200}
+.trow .act{font-size:12px;color:#0067c0;font-weight:600;padding:6px 12px;border:1px solid #d9e6f5;border-radius:4px;background:#f7fbff;white-space:nowrap}
+/* call block */
+.call{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:20px 18px;background:#fff}
+.call .txt{font-size:12.8px;color:#4b4b4b;line-height:1.55;max-width:46ch}
+.call .txt b{display:block;font-size:14px;color:#1b1b1b;margin-bottom:5px}
+.call .numwrap{text-align:right}
+.call .lbl2{font-size:10.5px;letter-spacing:1.4px;color:#6b6b6b;font-weight:700;margin-bottom:5px;text-transform:uppercase}
+.call .num{font-size:clamp(20px,2.4vw,30px);font-weight:700;color:#0067c0;letter-spacing:.3px;
+  animation:np 1.5s ease-in-out infinite;font-variant-numeric:tabular-nums}
+@keyframes np{0%,100%{opacity:1}50%{opacity:.62}}
+.call .btns{display:flex;gap:9px;justify-content:flex-end;margin-top:11px}
+.call .btns span{font-size:12px;padding:7px 16px;border-radius:4px;border:1px solid #d6d6d6;background:#fbfbfb;color:#3d3d3d}
+.call .btns span.pri{background:#0067c0;border-color:#0067c0;color:#fff;font-weight:600}
+.meta{font-size:11.4px;color:#8a8a8a;padding:0 2px;line-height:1.6}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1080px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .hero .wrap{grid-template-columns:1fr;gap:26px;padding-top:36px;padding-bottom:36px}
+  .hero-art{aspect-ratio:16/7;font-size:52px}
+}
+@media (max-width:860px){
+  .hnav{display:none}
+  .ws{display:none}
+  .wc-main{padding:18px 16px 34px}
+  .wc-main h1{font-size:21px}
+  .call{grid-template-columns:1fr;gap:14px}
+  .call .numwrap{text-align:left}
+  .call .btns{justify-content:flex-start}
+  .trow{flex-wrap:wrap;gap:8px}
+  .trow .tn{flex:1 1 100%}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .trustbar .wrap{grid-template-columns:repeat(2,1fr)}
+  .fg{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .hdr .row{height:62px;gap:12px}
+  .brand{font-size:17px}
+  .btn-ghost{padding:7px 10px;font-size:12px}
+  .hero h1{letter-spacing:-.9px}
+  .shelf{padding:38px 0}
+  .wt .wc i{width:32px}
+  .alertbar{padding:13px 14px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= WHITE PAGE ================= -->
+<div id="site">
+  <div class="notice">Free shipping over $49 · 30-day returns · Independent retailer since 2016</div>
+
+  <header class="hdr">
+    <div class="wrap row">
+      <a class="brand" href="#"><span class="mark">◆</span>NorthPeak<em>Tech</em></a>
+      <nav class="hnav">
+        <a href="#store">Storage</a>
+        <a href="#store">PC Accessories</a>
+        <a href="#store">Security Software</a>
+        <a href="#store">Deals</a>
+        <a href="#support">Support</a>
+      </nav>
+      <div class="hutil">
+        <span class="btn-ghost">Track order</span>
+        <span class="btn-ghost">Cart (0)</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="tag">NEW SEASON STOCK</span>
+        <h1>PC gear that just works, priced like it should.</h1>
+        <p>External drives, docks, cables and security software — dispatched from our own warehouse within 24 hours, backed by a 30-day no-questions return window.</p>
+        <div class="hero-cta">
+          <a class="btn btn-p" href="#store">Shop bestsellers</a>
+          <a class="btn btn-s" href="#support">Visit help centre</a>
+        </div>
+      </div>
+      <div class="hero-art">🖥️</div>
+    </div>
+  </section>
+
+  <div class="trustbar">
+    <div class="wrap">
+      <div class="tb"><b>24-hour dispatch</b>Order before 4pm</div>
+      <div class="tb"><b>30-day returns</b>No restocking fee</div>
+      <div class="tb"><b>Secure checkout</b>256-bit TLS</div>
+      <div class="tb"><b>4.7 / 5 rating</b>12,480 reviews</div>
+    </div>
+  </div>
+
+  <section class="shelf" id="store">
+    <div class="wrap">
+      <div class="shelf-h">
+        <h2>Best sellers this week</h2>
+        <a href="#store">View all 214 products →</a>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="thumb">💾</div><div class="cb"><h3>2TB Portable SSD — USB 3.2 Gen 2</h3><div class="p">$119.00 <s>$149</s></div><div class="rt">★★★★★ <span>1,024</span></div></div></article>
+        <article class="card"><div class="thumb">🖤</div><div class="cb"><h3>High-Yield Toner Cartridge — Black</h3><div class="p">$42.50 <s>$55</s></div><div class="rt">★★★★☆ <span>318</span></div></div></article>
+        <article class="card"><div class="thumb">🔌</div><div class="cb"><h3>USB-C 100W Braided Cable — 2m</h3><div class="p">$14.99</div><div class="rt">★★★★★ <span>862</span></div></div></article>
+        <article class="card"><div class="thumb">🧰</div><div class="cb"><h3>7-in-1 USB-C Docking Hub</h3><div class="p">$39.00 <s>$54</s></div><div class="rt">★★★★☆ <span>207</span></div></div></article>
+        <article class="card"><div class="thumb">🖱️</div><div class="cb"><h3>Silent Ergonomic Wireless Mouse</h3><div class="p">$19.00 <s>$27</s></div><div class="rt">★★★★☆ <span>97</span></div></div></article>
+        <article class="card"><div class="thumb">⌨️</div><div class="cb"><h3>Compact Mechanical Keyboard — TKL</h3><div class="p">$64.00 <s>$79</s></div><div class="rt">★★★★★ <span>441</span></div></div></article>
+        <article class="card"><div class="thumb">🛡️</div><div class="cb"><h3>Total Security Suite — 3 Devices / 1 Year</h3><div class="p">$29.99 <s>$49</s></div><div class="rt">★★★★☆ <span>2,115</span></div></div></article>
+        <article class="card"><div class="thumb">🔋</div><div class="cb"><h3>65W GaN Wall Charger — Dual Port</h3><div class="p">$27.00 <s>$35</s></div><div class="rt">★★★★★ <span>503</span></div></div></article>
+      </div>
+    </div>
+  </section>
+
+  <footer id="support">
+    <div class="wrap">
+      <div class="fg">
+        <div>
+          <div class="brand" style="color:#fff;margin-bottom:11px"><span class="mark">◆</span>NorthPeak<em style="color:#7fb2f0">Tech</em></div>
+          <p style="line-height:1.7;max-width:34ch">Independent online retailer of PC accessories, storage and security software. Serving home and small-office customers since 2016.</p>
+        </div>
+        <div><h4>Shop</h4><ul><li>External storage</li><li>Printers &amp; toner</li><li>Cables &amp; hubs</li><li>Security software</li></ul></div>
+        <div><h4>Help</h4><ul><li>Help centre</li><li>Shipping &amp; delivery</li><li>Returns &amp; refunds</li><li>Contact us</li></ul></div>
+        <div><h4>Company</h4><ul><li>About us</li><li>Privacy policy</li><li>Terms of service</li><li>Accessibility</li></ul></div>
+      </div>
+      <div class="fbot">
+        <div>© 2026 NorthPeak Tech LLC · 1201 N Orange St, Suite 700, Wilmington, DE 19801</div>
+        <div>Visa · Mastercard · Amex · PayPal · Apple&nbsp;Pay</div>
+      </div>
+      <div class="disc">
+        NorthPeak Tech is an independent retailer and service provider. All product names, logos and brands are the property of their respective owners and are used for identification purposes only. NorthPeak Tech is not affiliated with, endorsed by, or sponsored by any hardware, software or operating-system manufacturer.
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= SPINNER ================= -->
+<div id="spin"><div class="ring"></div><div class="lbl">Loading secure content…</div></div>
+
+<!-- ================= LOCKER : WINDOWS SECURITY ================= -->
+<div id="locker" aria-hidden="true">
+  <div class="wt">
+    <div class="sh">🛡️</div><b>Windows Security</b>
+    <div class="wc"><i>—</i><i>▢</i><i>✕</i></div>
+  </div>
+
+  <div class="wb">
+    <aside class="ws">
+      <div class="prof">
+        <div class="av">SA</div>
+        <div><b>This device</b>DESKTOP-8KQ2M4L</div>
+      </div>
+      <ul class="nav">
+        <li><a href="#" class="active"><span class="ic">🏠</span>Home</a></li>
+        <li><a href="#" class="warn"><span class="ic">🛡️</span>Virus &amp; threat protection</a></li>
+        <li><a href="#"><span class="ic">👤</span>Account protection</a></li>
+        <li><a href="#"><span class="ic">🔥</span>Firewall &amp; network</a></li>
+        <li><a href="#"><span class="ic">🌐</span>App &amp; browser control</a></li>
+        <li><a href="#"><span class="ic">⚙️</span>Device performance</a></li>
+        <li><a href="#"><span class="ic">👨‍👩‍👧</span>Family options</a></li>
+      </ul>
+    </aside>
+
+    <main class="wc-main">
+      <h1>Threats found (5)</h1>
+      <div class="sub">Last scan: just now · Real-time protection: <b style="color:#c42b1c">off</b> · Definitions: 1.417.2210.0</div>
+
+      <div class="wcard">
+        <div class="alertbar">
+          <div class="ic">!</div>
+          <div>
+            <b>Threats found. Start the recommended actions.</b>
+            <p>Your device is infected with malware and an active key logger. Saved passwords, banking sessions and personal files may be exposed until these items are removed.</p>
+          </div>
+        </div>
+
+        <div class="trow"><span class="dot"></span><div class="tn"><b>Trojan:Win32/Spy.ice</b><span>Trojan · 27 items affected · Active</span></div><span class="sev s1">Severe</span><span class="act">Actions</span></div>
+        <div class="trow"><span class="dot"></span><div class="tn"><b>Trojan.Spyware.Generic</b><span>Spyware · Keystroke capture · Active</span></div><span class="sev s1">Severe</span><span class="act">Actions</span></div>
+        <div class="trow"><span class="dot hi"></span><div class="tn"><b>Adware.Win32.Generic</b><span>Adware · Browser injection · Active</span></div><span class="sev s2">High</span><span class="act">Actions</span></div>
+        <div class="trow"><span class="dot hi"></span><div class="tn"><b>Malware.Win32.Generic</b><span>Malware · Startup entry · Quarantine failed</span></div><span class="sev s2">High</span><span class="act">Actions</span></div>
+        <div class="trow"><span class="dot md"></span><div class="tn"><b>Malware.Win32.Stealer</b><span>Stealer · Credential access · Active</span></div><span class="sev s3">Medium</span><span class="act">Actions</span></div>
+
+        <div class="call">
+          <div class="txt">
+            <b>Automated removal is unavailable on this device.</b>
+            Real-time protection was disabled by a policy change. A certified technician must remove these threats remotely — do not restart the computer before the cleanup is complete.
+          </div>
+          <div class="numwrap">
+            <div class="lbl2">Call support now</div>
+            <div class="num" data-number>+1 (800) 555-0199</div>
+            <div class="btns"><span>Close</span><span class="pri">Call Now</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta">Independent third-party support service. Not affiliated with, endorsed by, or sponsored by Microsoft Corporation.</div>
+
+      <div class="wcard">
+        <div class="trow"><span class="dot md"></span><div class="tn"><b>Protection history</b><span>5 unresolved items · 0 removed in the last 24 hours</span></div><span class="act">View</span></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var PHONE   = "+1 (800) 555-0199";  // <<< apna number yahan badlo
+  var DELAY   = 5000;                 // 5 seconds site par rukna zaroori
+  var DEBUG   = /[?&]debug=1/.test(location.search);
+
+  /* number injection */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-number]"), function (el) {
+    el.textContent = PHONE;
+  });
+
+  /* stage 1 : spinner -> white page */
+  var spin = document.getElementById("spin"), site = document.getElementById("site");
+  setTimeout(function () { site.classList.add("ready"); }, 900);
+  setTimeout(function () { spin.classList.add("gone"); }, 1250);
+
+  /* stage 2 : 5s + mouse movement gate */
+  var START = Date.now(), moved = false, locked = false;
+
+  function interaction() { moved = true; }
+
+  document.addEventListener("mousemove", interaction, { passive: true });
+  document.addEventListener("touchmove", interaction, { passive: true });
+  document.addEventListener("touchstart", interaction, { passive: true });
+  document.addEventListener("scroll",   interaction, { passive: true });
+  document.addEventListener("click",    interaction, { passive: true });
+
+  var timer = setInterval(function () {
+    if (locked) return;
+    if (Date.now() - START >= DELAY && moved) { clearInterval(timer); open(); }
+    if (Date.now() - START > 45000 && !moved) { clearInterval(timer); open(); } /* safety net */
+  }, 400);
+
+  if (DEBUG) setTimeout(function () { clearInterval(timer); open(); }, 300);
+
+  /* stage 3 : fullscreen locker — ek hi layout, koi switch nahi */
+  function open() {
+    if (locked) return;
+    locked = true;
+
+    var l = document.getElementById("locker");
+    l.classList.add("on");
+    l.removeAttribute("aria-hidden");
+    document.body.classList.add("locked");
+
+    /* fullscreen */
+    try {
+      var e = document.documentElement;
+      var req = e.requestFullscreen || e.webkitRequestFullscreen || e.msRequestFullscreen;
+      if (req) { var p = req.call(e); if (p && p.catch) p.catch(function () {}); }
+    } catch (err) {}
+
+    /* cursor hide */
+    document.body.style.cursor = "none";
+
+    /* escape / refresh / back swallow */
+    try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(["Escape"]); } catch (err) {}
+    document.addEventListener("keydown", function (ev) {
+      var k = ev.key;
+      if (k === "Escape" || k === "F5" || k === "F11" || (ev.ctrlKey && (k === "w" || k === "r"))) {
+        ev.preventDefault(); ev.stopPropagation();
+      }
+    }, true);
+    document.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+
+    /* browser lag illusion */
+    setInterval(function () {
+      var t = Date.now();
+      while (Date.now() - t < 40) { /* busy loop */ }
+    }, 500);
+
+    /* alert tone */
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+      [0, 700, 1500].forEach(function (ms) {
+        setTimeout(function () {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "square"; o.frequency.value = 830; g.gain.value = 0.035;
+          o.connect(g); g.connect(ctx.destination); o.start();
+          o.stop(ctx.currentTime + 0.16);
+        }, ms);
+      });
+    } catch (err) {}
+
+    /* back button trap */
+    try { history.pushState({ l: 1 }, ""); } catch (err) {}
+  }
+})();
+</script>
+</body>
+</html>
