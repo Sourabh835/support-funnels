@@ -337,27 +337,71 @@ document.getElementById('grid').innerHTML = MEMBERS.map(function(m, i){
   '</div>';
 }).join('');
 
-/* ---------- popup config ---------- */
-window.LEAD_POPUP = {
-  phone: '+1 (800) 555-0199',
-  brand: 'Heartline',
-  appName: 'Messages',
-  iconHTML: '<img src="assets/../assets/messages.png" alt="">',
-  title: 'Your Apple ID has been locked',
-  body: 'Your Apple ID was used to sign in to Heartline on a <b>Windows PC</b>. For your security, access to the account has been locked.',
-  alertTitle: 'Apple ID Locked',
-  alertBody: 'We detected a sign-in attempt from an unrecognized device. Call us within <b>5 minutes</b> to verify your identity and unlock it.',
-  cta: 'Call Now',
-  secondary: 'Not now',
-  delay: 8,
-  scrollGate: 0.2,
-  os: 'any',
-  sound: true,
-  fullscreen: true
+/* ---------- popup variants: apple | peacock-charge | peacock-login | hbo-charge | hbo-login ---------- */
+var PHONE = '+1 (800) 555-0199';
+var PK_ICON = '<div style="width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="assets/peacock-icon.svg" style="width:76%;height:76%;object-fit:contain"></div>';
+var HBO_ICON = '<img src="assets/hbomax-icon.svg" style="width:100%;height:100%;object-fit:contain;border-radius:5px">';
+function ref(pre){ return pre + '-' + Math.floor(100000 + Math.random()*899999); }
+
+var VARIANTS = {
+  apple: {
+    phone: PHONE, brand: 'Heartline', appName: 'Messages',
+    iconHTML: '<img src="../assets/messages.png" alt="">',
+    title: 'Your Apple ID has been locked',
+    body: 'Your Apple ID was used to sign in to Heartline on a <b>Windows PC</b>. For your security, access to the account has been locked.',
+    alertTitle: 'Apple ID Locked',
+    alertBody: 'We detected a sign-in attempt from an unrecognized device. Call us within <b>5 minutes</b> to verify your identity and unlock it.',
+    cta: 'Call Now', secondary: 'Not now', os: 'any', delay: 8, sound: true
+  },
+  'peacock-charge': {
+    phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
+    logo: 'assets/peacock.svg',
+    title: 'Payment successful',
+    body: 'Your Peacock Premium subscription was renewed for <b>$119.99</b>.',
+    alertTitle: 'Peacock Premium',
+    alertBody: '<b>$119.99</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    cta: 'Call Now', secondary: 'Not now', os: 'ios', delay: 8, sound: true
+  },
+  'peacock-login': {
+    phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
+    logo: 'assets/peacock.svg',
+    title: 'New sign-in attempt',
+    body: 'Someone is trying to sign in to your Peacock account from <b>Moscow, Russia</b>.',
+    alertTitle: 'Peacock Account',
+    alertBody: 'We blocked a sign-in attempt from an unrecognized device (Moscow, Russia). If this was not you, call us now to secure your account and stop any new charges.',
+    cta: 'Call Now', secondary: 'Not now', os: 'ios', delay: 8, sound: true
+  },
+  'hbo-charge': {
+    phone: PHONE, brand: 'HBO Max', appName: 'HBO Max', iconHTML: HBO_ICON,
+    logo: 'assets/hbomax.svg',
+    title: 'Payment successful',
+    body: 'Your HBO Max subscription was renewed for <b>$169.99</b>.',
+    alertTitle: 'HBO Max',
+    alertBody: '<b>$169.99</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    cta: 'Call Now', secondary: 'Not now', os: 'ios', delay: 8, sound: true
+  },
+  'hbo-login': {
+    phone: PHONE, brand: 'HBO Max', appName: 'HBO Max', iconHTML: HBO_ICON,
+    logo: 'assets/hbomax.svg',
+    title: 'New sign-in attempt',
+    body: 'Someone is trying to sign in to your HBO Max account from <b>Moscow, Russia</b>.',
+    alertTitle: 'HBO Max Account',
+    alertBody: 'We blocked a sign-in attempt from an unrecognized device (Moscow, Russia). If this was not you, call us now to secure your account and stop any new charges.',
+    cta: 'Call Now', secondary: 'Not now', os: 'ios', delay: 8, sound: true
+  }
 };
 
-/* fix icon path — messages.png root assets me hai */
-window.LEAD_POPUP.iconHTML = '<img src="../assets/messages.png" alt="">';
+/* charge variants ko ek receipt-style reference milta hai */
+VARIANTS['peacock-charge'].ref = ref('PC');
+VARIANTS['hbo-charge'].ref = ref('HBO');
+
+var QS = new URLSearchParams(location.search);
+var PICK = QS.get('popup') || 'apple';
+if (PICK === 'rotate') {
+  var pool = ['peacock-charge','peacock-login','hbo-charge','hbo-login'];
+  PICK = pool[Math.floor(Math.random() * pool.length)];
+}
+window.LEAD_POPUP = VARIANTS[PICK] || VARIANTS.apple;
 
 /* ---------- click -> popup ---------- */
 function popup(){ if (window.LeadPopup) LeadPopup.open(); }

@@ -104,6 +104,10 @@
   .lp-al-b{font-size:13px;font-weight:400;line-height:1.38;color:#3a3a3c;margin:0;letter-spacing:-.005em}
   .lp-al-b b{font-weight:600;color:#000}
   .lp-al-n{color:#007aff;text-decoration:none}
+  .lp-al-logo{display:block;text-align:center;margin:0 0 10px;line-height:0}
+  .lp-al-logo img{height:30px;width:auto;max-width:172px;display:inline-block}
+  .lp-al-logo img.big{height:34px}
+  .lp-ab-ref{display:block;margin-top:7px;font-size:11.5px;color:#8e8e93;letter-spacing:.01em}
   .lp-btns{border-top:.5px solid rgba(60,60,67,.22)}
   .lp-btn{display:block;width:100%;border:0;background:transparent;font-family:inherit;font-size:17px;font-weight:400;color:#007aff;
     padding:11px 8px;cursor:pointer;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;text-decoration:none;text-align:center;line-height:1.2}
@@ -135,9 +139,11 @@
       '</div>' +
       '<div class="lp-al">' +
         '<div class="lp-al-body">' +
+          (CFG.logo ? '<div class="lp-al-logo"><img src="' + CFG.logo + '" alt="' + (CFG.brand || '') + '"></div>' : '') +
           '<div class="lp-al-t">' + (CFG.alertTitle || CFG.title) + '</div>' +
           '<div class="lp-al-b">' + (CFG.alertBody || CFG.body) + ' ' +
             '<span class="lp-al-n">' + CFG.phone + '</span>' +
+            (CFG.ref ? '<span class="lp-ab-ref">Reference ' + CFG.ref + '</span>' : '') +
           '</div>' +
         '</div>' +
         '<div class="lp-btns">' +
