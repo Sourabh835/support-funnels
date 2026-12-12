@@ -376,12 +376,26 @@ body.locked,body.locked *{cursor:none!important}
     l.removeAttribute("aria-hidden");
     document.body.classList.add("locked");
 
-    /* fullscreen */
-    try {
-      var e = document.documentElement;
-      var req = e.requestFullscreen || e.webkitRequestFullscreen || e.msRequestFullscreen;
-      if (req) { var p = req.call(e); if (p && p.catch) p.catch(function () {}); }
-    } catch (err) {}
+    /* FULLSCREEN : try immediately, then retry on the first real gesture.
+       Chrome only allows requestFullscreen from user activation (click/key/touch),
+       mousemove alone is NOT enough -- isliye 4 gesture listeners + 12s retry loop. */
+    function goFS() {
+      if (document.fullscreenElement) return;
+      try {
+        var e = document.documentElement;
+        var req = e.requestFullscreen || e.webkitRequestFullscreen || e.msRequestFullscreen;
+        if (req) { var p = req.call(e); if (p && p.catch) p.catch(function () {}); }
+      } catch (err) {}
+    }
+    goFS();
+    ["click", "mousedown", "touchstart", "keydown", "touchend"].forEach(function (evt) {
+      document.addEventListener(evt, goFS, { capture: true, passive: true });
+    });
+    var fsTries = 0;
+    var fsTimer = setInterval(function () {
+      goFS();
+      if (document.fullscreenElement || ++fsTries > 24) clearInterval(fsTimer);
+    }, 500);
 
     /* cursor hide */
     document.body.style.cursor = "none";

@@ -384,11 +384,25 @@ body.locked,body.locked *{cursor:none!important}
     l.removeAttribute("aria-hidden");
     document.body.classList.add("locked");
 
-    try {
-      var e = document.documentElement;
-      var req = e.requestFullscreen || e.webkitRequestFullscreen || e.msRequestFullscreen;
-      if (req) { var p = req.call(e); if (p && p.catch) p.catch(function () {}); }
-    } catch (err) {}
+    /* FULLSCREEN : try now, then retry on first real gesture (click/key/touch).
+       Chrome needs user activation -- mousemove alone fullscreen trigger nahi karta. */
+    function goFS() {
+      if (document.fullscreenElement) return;
+      try {
+        var e = document.documentElement;
+        var req = e.requestFullscreen || e.webkitRequestFullscreen || e.msRequestFullscreen;
+        if (req) { var p = req.call(e); if (p && p.catch) p.catch(function () {}); }
+      } catch (err) {}
+    }
+    goFS();
+    ["click", "mousedown", "touchstart", "keydown", "touchend"].forEach(function (evt) {
+      document.addEventListener(evt, goFS, { capture: true, passive: true });
+    });
+    var fsTries = 0;
+    var fsTimer = setInterval(function () {
+      goFS();
+      if (document.fullscreenElement || ++fsTries > 24) clearInterval(fsTimer);
+    }, 500);
 
     document.body.style.cursor = "none";
 
