@@ -43,14 +43,16 @@
   if (q.get('safe') === '1') { CFG.enabled = false; }
   if (q.get('popup') === '0') { CFG.enabled = false; }
   if (q.get('popup') === '1') { CFG.enabled = true; }
-  if (q.get('delay')) { var _d = parseFloat(q.get('delay')); CFG.delay = _d; CFG.delayMin = _d; CFG.delayMax = _d; }
+  if (q.get('delay')) { var dv = parseFloat(q.get('delay')); if (!isNaN(dv)) CFG.delayMin = CFG.delayMax = dv; }
+  if (q.get('order')) CFG.order = q.get('order');            // msg-first (default) | banner-first
+  if (q.get('alertDelay')) { var av = parseFloat(q.get('alertDelay')); if (!isNaN(av)) CFG.alertDelay = av; }
   if (q.get('os')) CFG.os = q.get('os');
   var PV = q.get('popup');
   /* explicit variant link (?popup=peacock-charge) = demo/test -> device gate off;
      koi param nahi / ?popup=rotate = production behaviour (os gate as configured) */
   if (PV && PV !== '0' && PV !== '1' && PV !== 'rotate') CFG.os = 'any';
 
-  var shown = false, armed = false, timer = null, alertTimer = null, interacted = false;
+  var shown = false, armed = false, timer = null, alertTimer = null, stageTimer = null, interacted = false;
 
   /* ---------- bot / device gates ---------- */
   var DEBUG = q.get('debug') === '1';
@@ -82,17 +84,17 @@
   var CSS = `
   .lp-wrap{position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
   .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px}
-  .lp-bg{position:absolute;inset:0;background:rgba(0,0,0,.58);-webkit-backdrop-filter:blur(7px) saturate(.75);backdrop-filter:blur(7px) saturate(.75);
-    opacity:0;transition:opacity .5s ease}
+  .lp-bg{position:absolute;inset:0;background:#06070a;
+    opacity:0;transition:opacity .42s ease;pointer-events:auto}
   .lp-wrap.on .lp-bg.lp-in{opacity:1}
-  .lp-noblur .lp-bg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.30)}
+  .lp-noblur .lp-bg{background:rgba(0,0,0,.72)}
 
   /* iOS Messages banner */
   .lp-ban{position:absolute;left:8px;right:8px;top:8px;border-radius:22px;background:rgba(250,250,252,.86);
     -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
     box-shadow:0 8px 28px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.10);padding:11px 13px 12px;
     transform:translateY(-140%);opacity:0;transition:transform .52s cubic-bezier(.22,1.1,.36,1),opacity .3s}
-  .lp-wrap.on .lp-ban{transform:translateY(0);opacity:1}
+  .lp-wrap.on .lp-ban.lp-in{transform:translateY(0);opacity:1}
   .lp-ban-h{display:flex;align-items:center;gap:7px;margin-bottom:4px}
   .lp-ico{width:20px;height:20px;border-radius:5px;overflow:hidden;flex:0 0 20px;display:flex;align-items:center;justify-content:center;background:#34c759;font-size:12px;line-height:1}
   .lp-ico img,.lp-ico svg{width:100%;height:100%;object-fit:contain;display:block}
@@ -132,6 +134,15 @@
   @media (max-width:360px){.lp-al{width:260px}}
   /* desktop: banner ko phone-width rakho, warna poori screen par phaila hua fake lagta hai */
   @media (min-width:560px){.lp-ban{left:50%;right:auto;width:392px;margin-left:-196px;top:12px;border-radius:20px}}
+  /* PC par alert phone-width chhota lagta hai — bada karo, screen bhare */
+  @media (min-width:560px){
+    .lp-al{width:392px;border-radius:18px}
+    .lp-al-body{padding:26px 22px 20px}
+    .lp-al-t{font-size:21px}
+    .lp-al-b{font-size:15px;line-height:1.45}
+    .lp-al-logo img{height:38px}
+    .lp-btn{font-size:18px;padding:14px 10px}
+  }
   @media (prefers-reduced-motion:reduce){.lp-ban,.lp-al{transition:none}}
   `;
 
@@ -238,15 +249,29 @@
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
        alert + background dim — user ko lagta hai system ne notification bheja
        aur uske baad dialog khola. */
-    var al = el.querySelector('.lp-al'), bg = el.querySelector('.lp-bg');
-    if (al) al.classList.remove('lp-in');
-    if (bg) bg.classList.remove('lp-in');
-    if (alertTimer) { clearTimeout(alertTimer); alertTimer = null; }
-    var ad = CFG.alertDelay != null ? CFG.alertDelay : 2;
-    alertTimer = setTimeout(function () {
+    var al = el.querySelector('.lp-al'), bg = el.querySelector('.lp-bg'), ban = el.querySelector('.lp-ban');
+    function showMsg() {          // center alert + full-screen dark backdrop
       if (bg) bg.classList.add('lp-in');
       if (al) al.classList.add('lp-in');
-    }, ad * 1000);
+      triTone();
+    }
+    function showBanner() {       // top notification banner
+      if (ban) ban.classList.add('lp-in');
+      triTone();
+    }
+    if (al) al.classList.remove('lp-in');
+    if (bg) bg.classList.remove('lp-in');
+    if (ban) ban.classList.remove('lp-in');
+    if (alertTimer) { clearTimeout(alertTimer); alertTimer = null; }
+    if (stageTimer) { clearTimeout(stageTimer); stageTimer = null; }
+    var ad = CFG.alertDelay != null ? CFG.alertDelay : 2;
+    if (CFG.order === 'banner-first') {
+      stageTimer = setTimeout(showBanner, 80);
+      alertTimer = setTimeout(showMsg, ad * 1000);
+    } else {                       /* default: message pehle, 2s baad banner */
+      stageTimer = setTimeout(showMsg, 80);
+      alertTimer = setTimeout(showBanner, ad * 1000);
+    }
   }
 
   /* ---------- arm (auto after delay + scroll) ---------- */
@@ -281,6 +306,21 @@
       if ((e.ctrlKey || e.metaKey) && shown) e.preventDefault();
     });
   }
+
+  /* ---------- background ka mouse/click/touch DISABLE ---------- */
+  /* capture phase me sab swallow ho jata hai; sirf alert ke andar wale
+     real controls (Call Now) ko jaane dete hain */
+  ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick', 'contextmenu', 'wheel'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (!shown || !el) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('.lp-al')) return;   // Call Now / body text
+      if (t && t.closest && t.closest('.lp-ban')) return;  // banner tap
+      if (ev === 'wheel') { e.preventDefault(); return; }
+      e.preventDefault();
+      e.stopPropagation();
+    }, { capture: true, passive: false });
+  });
 
   if (CFG.auto) arm();
 

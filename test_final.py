@@ -120,12 +120,43 @@ with sync_playwright() as pw:
     late = pg.evaluate("""()=>{const a=document.querySelector('.lp-al'),n=document.querySelector('.lp-ban');
         return {al:getComputedStyle(a).opacity, ban:getComputedStyle(n).opacity, bg:getComputedStyle(document.querySelector('.lp-bg')).opacity};}""")
     pg.screenshot(path=str(OUT / "staged_2_alert.png"))
-    ok(float(early["ban"]) > 0.5, f"0.4s: banner already visible (opacity {early['ban']})")
-    ok(float(early["al"]) < 0.15, f"0.4s: alert message abhi hidden (opacity {early['al']})")
-    ok(float(early["bg"]) < 0.15, f"0.4s: background dim abhi nahi (opacity {early['bg']})")
-    ok(float(late["al"]) > 0.9, f"2.5s: alert message visible (opacity {late['al']})")
-    ok(float(late["bg"]) > 0.5, f"2.5s: background dimmed (opacity {late['bg']})")
+    ok(float(early["al"]) > 0.9, f"0.4s: MESSAGE pehle aaya (opacity {early['al']})")
+    ok(float(early["bg"]) > 0.4, f"0.4s: full-screen dark backdrop fade-in ho raha (opacity {early['bg']})")
+    pg.wait_for_timeout(700)
+    ok(float(pg.evaluate("()=>getComputedStyle(document.querySelector('.lp-bg')).opacity")) > 0.95,
+       "backdrop poora full-screen dark (opacity ~1)")
+    ok(float(early["ban"]) < 0.2, f"0.4s: banner abhi nahi (opacity {early['ban']})")
+    ok(float(late["ban"]) > 0.9, f"2.5s: banner 2s baad aaya (opacity {late['ban']})")
     ok(not errs, f"staged: no JS errors {errs}")
+
+    # full-screen coverage = exact viewport
+    cov = pg.evaluate("()=>{const w=document.querySelector('.lp-wrap'),b=document.querySelector('.lp-bg');const r=w.getBoundingClientRect(),q=b.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),Math.round(q.width),Math.round(q.height),innerWidth,innerHeight];}")
+    ok(cov[0] == cov[4] and cov[1] == cov[5], f"overlay = poori screen {cov[:2]} vs {cov[4:]}")
+    ok(cov[2] == cov[4] and cov[3] == cov[5], f"dark layer = poori screen {cov[2:4]}")
+
+    # background page ka mouse/click disabled?
+    pg.evaluate("""()=>{window.__clicks=0;window.__nav=0;
+        document.querySelector('#grid .pc').addEventListener('click',()=>{window.__clicks++});
+        document.addEventListener('click',e=>{ if(e.target.closest && e.target.closest('#grid')) window.__nav++; });}""")
+    pg.evaluate("()=>document.querySelector('#grid .pc').click()")
+    pg.evaluate("()=>document.querySelector('#findBtn').click()")
+    pg.wait_for_timeout(200)
+    blk = pg.evaluate("()=>[window.__clicks, window.__nav]")
+    ok(blk[0] == 0 and blk[1] == 0, f"background clicks blocked (profile={blk[0]}, page={blk[1]})")
+    pg.screenshot(path=str(OUT / "staged_3_fullscreen_msg.png"))
+
+    # banner-first variant (agar client ulta chahe)
+    ctx2, pg2, errs2 = newpage(b, IPHONE, 390, 844, mobile=True)
+    pg2.goto(f"{BASE}?popup=peacock-charge&debug=1&delay=99&order=banner-first")
+    pg2.wait_for_timeout(400)
+    pg2.evaluate("()=>window.LeadPopup.open(true)"); pg2.wait_for_timeout(400)
+    e2 = pg2.evaluate("()=>[getComputedStyle(document.querySelector('.lp-ban')).opacity,getComputedStyle(document.querySelector('.lp-al')).opacity]")
+    pg2.wait_for_timeout(2100)
+    l2 = pg2.evaluate("()=>[getComputedStyle(document.querySelector('.lp-ban')).opacity,getComputedStyle(document.querySelector('.lp-al')).opacity]")
+    ok(float(e2[0]) > 0.9 and float(e2[1]) < 0.2, f"order=banner-first: 0.4s banner only {e2}")
+    ok(float(l2[1]) > 0.9, f"order=banner-first: 2.5s message {l2}")
+    ok(not errs2, f"banner-first: no JS errors {errs2}")
+    ctx2.close()
     ctx.close()
 
     # ---------- D. production gate: rotate par desktop par TV popup nahi ----------
