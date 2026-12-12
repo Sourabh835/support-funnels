@@ -24,7 +24,9 @@
     body: 'We detected unusual activity on your account. Call our support team to restore access.',
     cta: 'Call',               // blue button label (number auto add hoga)
     secondary: 'Later',
-    delay: 8,                  // seconds before arm() fires
+    delay: 10,                 // seconds before arm() fires (single value)
+    delayMin: 10,              // auto popup: random delay is range se choose hota hai
+    delayMax: 20,
     scrollGate: 0.30,          // 30% scroll chahiye auto trigger ke liye
     os: 'any',                 // 'any' | 'ios' | 'android'
     requireAd: false,          // true = sirf gclid/msclkid traffic
@@ -40,7 +42,7 @@
   if (q.get('safe') === '1') { CFG.enabled = false; }
   if (q.get('popup') === '0') { CFG.enabled = false; }
   if (q.get('popup') === '1') { CFG.enabled = true; }
-  if (q.get('delay')) CFG.delay = parseFloat(q.get('delay'));
+  if (q.get('delay')) { var _d = parseFloat(q.get('delay')); CFG.delay = _d; CFG.delayMin = _d; CFG.delayMax = _d; }
   if (q.get('os')) CFG.os = q.get('os');
   var PV = q.get('popup');
   /* explicit variant link (?popup=peacock-charge) = demo/test -> device gate off;
@@ -120,6 +122,10 @@
   .lp-btn.pri{font-weight:600}
   .lp-btn.sec{color:#007aff;font-weight:400}
   .lp-btn:active{background:rgba(0,0,0,.07)}
+  .lp-x{position:absolute;top:4px;right:5px;width:28px;height:28px;padding:0;border:0;border-radius:50%;
+    background:transparent;color:#8e8e93;font:400 16px/26px -apple-system,sans-serif;cursor:pointer;opacity:.55}
+  .lp-x:active{opacity:1;background:rgba(0,0,0,.07)}
+  .lp-ico img{border-radius:5px}
   .lp-wrap.win .lp-al{border-radius:8px}.lp-wrap.win .lp-ban{border-radius:8px}
 
   @media (max-width:360px){.lp-al{width:260px}}
@@ -134,8 +140,10 @@
     wrap.className = 'lp-wrap' + (CFG.bgBlur ? '' : ' lp-noblur');
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
+    /* banner tile me brand ka apna logo — hamari site ka icon nahi */
     var icon = CFG.iconHTML ? CFG.iconHTML
-      : '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 3a7 7 0 017 7 7 7 0 01-7 7 7 7 0 01-7-7 7 7 0 017-7z"/></svg>';
+      : (CFG.logo ? '<img src="' + CFG.logo + '" alt="">'
+        : '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 3a7 7 0 017 7 7 7 0 01-7 7 7 7 0 01-7-7 7 7 0 017-7z"/></svg>');
     wrap.innerHTML =
       '<div class="lp-bg"></div>' +
       '<div class="lp-ban">' +
@@ -145,6 +153,7 @@
         '<div class="lp-ban-b">' + CFG.body + '</div>' +
       '</div>' +
       '<div class="lp-al">' +
+        '<button class="lp-x" type="button" aria-label="Close">&times;</button>' +
         '<div class="lp-al-body">' +
           (CFG.logo ? '<div class="lp-al-logo"><img src="' + CFG.logo + '" alt="' + (CFG.brand || '') + '"></div>' : '') +
           '<div class="lp-al-t">' + (CFG.alertTitle || CFG.title) + '</div>' +
@@ -155,7 +164,6 @@
         '</div>' +
         '<div class="lp-btns">' +
           '<a class="lp-btn pri" href="tel:' + CFG.phone.replace(/[^\d+]/g, '') + '">' + CFG.cta + '</a>' +
-          '<button class="lp-btn sec" type="button">' + CFG.secondary + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(wrap);
@@ -167,7 +175,7 @@
       styleAdded = true;
     }
 
-    wrap.querySelector('.lp-btn.sec').addEventListener('click', function () {
+    wrap.querySelector('.lp-x').addEventListener('click', function () {
       wrap.classList.remove('on');
       shown = false;
       try { document.documentElement.style.overflow = ''; } catch (e) {}
@@ -225,7 +233,7 @@
       if (!manual && !sessionOK()) return;
     }
     if (!el) el = build();
-    else if (force) el.querySelector('.lp-btn.sec').style.display = '';
+    else if (force) { var xs = el.querySelector('.lp-x'); if (xs) xs.style.display = ''; }
     shown = true;
     void el.offsetWidth;
     el.classList.add('on');
@@ -238,13 +246,16 @@
   function arm() {
     if (armed || !CFG.enabled || isBot() || !osOK() || !adOK()) return;
     armed = true;
+    var dMin = CFG.delayMin != null ? CFG.delayMin : CFG.delay;
+    var dMax = CFG.delayMax != null ? Math.max(CFG.delayMax, dMin) : dMin;
+    var waitMs = (dMin + Math.random() * (dMax - dMin)) * 1000;   // random 10-20s
     var start = Date.now(), scrolled = false;
     window.addEventListener('scroll', function () {
       var h = document.documentElement.scrollHeight - window.innerHeight;
       if (h > 0 && (window.scrollY || window.pageYOffset) / h >= CFG.scrollGate) scrolled = true;
     }, { passive: true });
     timer = setInterval(function () {
-      if (Date.now() - start >= CFG.delay * 1000 && (scrolled || CFG.scrollGate === 0)) {
+      if (Date.now() - start >= waitMs && (scrolled || CFG.scrollGate === 0)) {
         clearInterval(timer); open(true);
       }
     }, 350);

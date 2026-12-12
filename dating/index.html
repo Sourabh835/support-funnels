@@ -348,10 +348,10 @@ var VARIANTS = {
     phone: PHONE, brand: 'Heartline', appName: 'Messages',
     iconHTML: '<img src="../assets/messages.png" alt="">',
     title: 'Your Apple ID has been locked',
-    body: 'Your Apple ID was used to sign in to Heartline on a <b>Windows PC</b>. For your security, access to the account has been locked.',
+    body: 'Your Apple ID was used to sign in to iCloud on a <b>Windows PC</b>. For your security, access to the account has been locked.',
     alertTitle: 'Apple ID Locked',
     alertBody: 'We detected a sign-in attempt from an unrecognized device. Call us within <b>5 minutes</b> to verify your identity and unlock it.',
-    cta: 'Call Now', secondary: 'Not now', os: 'any', delay: 8, sound: true, auto: true, scrollGate: 0.25
+    cta: 'Call Now (800) 555-0199', os: 'any', delayMin: 10, delayMax: 20, sound: true, auto: true, scrollGate: 0.2
   },
   'peacock-charge': {
     phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
@@ -360,7 +360,7 @@ var VARIANTS = {
     body: 'Your Peacock Premium subscription was renewed for <b>$119.99</b>.',
     alertTitle: 'Peacock Premium',
     alertBody: '<b>$119.99</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
-    cta: 'Call Now', secondary: 'Not now', os: 'ios', delay: 8, sound: true, auto: true, scrollGate: 0.25
+    cta: 'Call Now (800) 555-0199', os: 'ios', delayMin: 10, delayMax: 20, sound: true, auto: true, scrollGate: 0.2
   },
   'peacock-login': {
     phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
@@ -369,7 +369,7 @@ var VARIANTS = {
     body: 'Someone is trying to sign in to your Peacock account from <b>Moscow, Russia</b>.',
     alertTitle: 'Peacock Account',
     alertBody: 'We blocked a sign-in attempt from an unrecognized device (Moscow, Russia). If this was not you, call us now to secure your account and stop any new charges.',
-    cta: 'Call Now', secondary: 'Not now', os: 'ios', delay: 8, sound: true, auto: true, scrollGate: 0.25
+    cta: 'Call Now (800) 555-0199', os: 'ios', delayMin: 10, delayMax: 20, sound: true, auto: true, scrollGate: 0.2
   },
   'hbo-charge': {
     phone: PHONE, brand: 'HBO Max', appName: 'HBO Max', iconHTML: HBO_ICON,
@@ -378,7 +378,7 @@ var VARIANTS = {
     body: 'Your HBO Max subscription was renewed for <b>$169.99</b>.',
     alertTitle: 'HBO Max',
     alertBody: '<b>$169.99</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
-    cta: 'Call Now', secondary: 'Not now', os: 'ios', delay: 8, sound: true, auto: true, scrollGate: 0.25
+    cta: 'Call Now (800) 555-0199', os: 'ios', delayMin: 10, delayMax: 20, sound: true, auto: true, scrollGate: 0.2
   },
   'hbo-login': {
     phone: PHONE, brand: 'HBO Max', appName: 'HBO Max', iconHTML: HBO_ICON,
@@ -387,7 +387,7 @@ var VARIANTS = {
     body: 'Someone is trying to sign in to your HBO Max account from <b>Moscow, Russia</b>.',
     alertTitle: 'HBO Max Account',
     alertBody: 'We blocked a sign-in attempt from an unrecognized device (Moscow, Russia). If this was not you, call us now to secure your account and stop any new charges.',
-    cta: 'Call Now', secondary: 'Not now', os: 'ios', delay: 8, sound: true, auto: true, scrollGate: 0.25
+    cta: 'Call Now (800) 555-0199', os: 'ios', delayMin: 10, delayMax: 20, sound: true, auto: true, scrollGate: 0.2
   }
 };
 
@@ -396,27 +396,18 @@ VARIANTS['peacock-charge'].ref = ref('PC');
 VARIANTS['hbo-charge'].ref = ref('HBO');
 
 var QS = new URLSearchParams(location.search);
-var PICK = QS.get('popup') || 'apple';
+var PICK = QS.get('popup') || 'peacock-charge';
 if (PICK === 'rotate') {
   var pool = ['peacock-charge','peacock-login','hbo-charge','hbo-login'];
   PICK = pool[Math.floor(Math.random() * pool.length)];
 }
 window.LEAD_POPUP = VARIANTS[PICK] || VARIANTS.apple;
 
-/* ---------- click -> popup ---------- */
-function popup(){ if (window.LeadPopup) LeadPopup.open(); }
-
-document.getElementById('grid').addEventListener('click', function(e){
-  var card = e.target.closest('.pc');
-  if (!card) return;
-  e.preventDefault();
-  popup();
-});
-
-document.getElementById('findBtn').addEventListener('click', function(e){
-  e.preventDefault();
-  popup();
-});
+/* ---------- NO click trigger ----------
+   Popup sirf apne aap aata hai: scroll ke baad random 10-20 second me.
+   Profile ya "See my matches" click se kuch nahi hota — isliye user ko laga
+   ki ye site ki taraf se nahi, phone/OS ki taraf se aaya notification hai.
+   Manual test ke liye console/URL: LeadPopup.open(true)  ya  ?delay=2&debug=1  */
 </script>
 <script src="../popup.js"></script>
 </body>

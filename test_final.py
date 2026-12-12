@@ -39,7 +39,7 @@ with sync_playwright() as pw:
             ctx, pg, errs = newpage(b, ua, w, h, mobile=(devname != "PC"))
             pg.goto(f"{BASE}?popup={v}&debug=1")
             pg.wait_for_timeout(500)
-            pg.click("#grid .pc"); pg.wait_for_timeout(700)
+            pg.evaluate("()=>window.LeadPopup.open(true)"); pg.wait_for_timeout(700)
             vis = pg.evaluate("()=>{const w=document.querySelector('.lp-wrap');return w&&w.classList.contains('on')}")
             title = pg.evaluate("()=>{const t=document.querySelector('.lp-al-t');return t?t.textContent:''}")
             logo = pg.evaluate("()=>{const i=document.querySelector('.lp-al-logo img');return i?(i.complete&&i.naturalWidth):0}")
@@ -53,17 +53,33 @@ with sync_playwright() as pw:
             ok(centered and inside, f"{v}: alert centered+fits {ra and (round(ra['y']), round(ra['h']))}")
             ok(logo > 0 if v != "apple" else True, f"{v}: brand logo rendered ({logo}px)")
             ok(tel.startswith("tel:+1"), f"{v}: tel link {tel}")
+            btns = pg.evaluate("()=>document.querySelectorAll('.lp-btn').length")
+            sec = pg.evaluate("()=>document.querySelectorAll('.lp-btn.sec').length")
+            ok(btns == 1 and sec == 0, f"{v}: only ONE button (Call Now), no 'Not now' ({btns})")
             ok(not errs, f"{v}: no JS errors {errs}")
             if devname != "PC" or v == "apple":
                 pg.screenshot(path=str(OUT / f"f_{devname.lower()}_{v}.png"))
             # close -> overlay gone, page scrollable again
-            pg.click(".lp-btn.sec"); pg.wait_for_timeout(300)
+            pg.click(".lp-x"); pg.wait_for_timeout(300)
             ok(not pg.evaluate("()=>document.querySelector('.lp-wrap').classList.contains('on')"),
-               f"{v}: 'Not now' closes")
+               f"{v}: 'x' closes")
             ok(pg.evaluate("()=>document.documentElement.style.overflow===''"), f"{v}: scroll restored")
             ctx.close()
 
-    # ---------- B. stray click: koi random click par popup/fullscreen nahi ----------
+    # ---------- B. click trigger khatam: profile/CTA click par popup nahi ----------
+    print("\n== click trigger removed ==")
+    for devname, ua, w, h in [("iPhone", IPHONE, 390, 844), ("Android", ANDROID, 412, 915), ("PC", PC, 1440, 900)]:
+        ctx, pg, errs = newpage(b, ua, w, h, mobile=(devname != "PC"))
+        pg.goto(f"{BASE}?popup=peacock-charge&debug=1&delay=99")   # auto door hai, click ka test
+        pg.wait_for_timeout(500)
+        pg.click("#grid .pc"); pg.wait_for_timeout(400)
+        pg.click("#findBtn"); pg.wait_for_timeout(400)
+        vis = pg.evaluate("()=>{const w=document.querySelector('.lp-wrap');return !!w&&w.classList.contains('on')}")
+        ok(not vis, f"{devname}: profile/CTA click se popup NAHI khulta")
+        ok(not errs, f"{devname}: no JS errors {errs}")
+        ctx.close()
+
+    # ---------- B2. stray click: koi random click par popup/fullscreen nahi ----------
     print("\n== stray click on PC + Android ==")
     for devname, ua, w, h in [("PC", PC, 1440, 900), ("Android", ANDROID, 412, 915)]:
         ctx, pg, errs = newpage(b, ua, w, h, mobile=(devname == "Android"))
