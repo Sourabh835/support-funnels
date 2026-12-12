@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Heartline — Meet Real Singles Near You | Dating for 50+</title>
+<meta name="description" content="Heartline is the dating site for grown-ups. Meet verified singles near you, chat safely, and find someone real. Free to join.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='19' font-size='19'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:#d92d54; --rose-d:#b82246; --ink:#191b21; --ink2:#4a4f5c; --ink3:#767c8b;
+  --line:#e8e3e2; --cream:#fdf9f8; --card:#fff; --green:#1f9d55; --shadow:0 2px 10px rgba(25,27,33,.07);
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);background:var(--cream);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(253,249,248,.94);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:26px;height:68px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:21px;letter-spacing:-.02em}
+.logo svg{width:26px;height:26px}
+.nav-links{display:flex;gap:24px;font-size:15.5px;color:var(--ink2);font-weight:500}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.signin{font-size:15.5px;font-weight:600;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;border-radius:24px;
+  background:var(--rose);color:#fff;font-weight:650;font-size:15.5px;border:0;cursor:pointer;
+  transition:background .15s,transform .1s;font-family:inherit;letter-spacing:.01em}
+.btn:hover{background:var(--rose-d)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{background:#f7f3f2}
+
+/* hero */
+.hero{padding:56px 0 44px;background:
+  radial-gradient(900px 380px at 82% -10%,#ffe9ee 0%,rgba(255,233,238,0) 70%),
+  radial-gradient(700px 340px at 10% 110%,#fdeee7 0%,rgba(253,238,231,0) 70%)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+h1{font-size:44px;line-height:1.12;letter-spacing:-.028em;font-weight:750}
+h1 em{font-style:normal;color:var(--rose)}
+.lede{font-size:19px;color:var(--ink2);margin-top:16px;max-width:30em}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);
+  border-radius:20px;padding:7px 13px;font-size:14.5px;color:var(--ink2);font-weight:550;box-shadow:var(--shadow)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(31,157,85,.14)}
+.faces{display:flex;align-items:center;gap:12px;margin-top:22px}
+.fs{display:flex}
+.fs img{width:36px;height:36px;border-radius:50%;border:2.5px solid #fff;object-fit:cover;margin-left:-11px;
+  box-shadow:0 1px 4px rgba(25,27,33,.18)}
+.fs img:first-child{margin-left:0}
+.fst{font-size:14.5px;color:var(--ink2);line-height:1.3}
+.fst b{color:var(--ink);font-weight:700}
+
+/* search card */
+.search{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 12px 34px rgba(25,27,33,.10)}
+.search h2{font-size:18px;font-weight:700;margin-bottom:14px;letter-spacing:-.01em}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:650;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.field select,.field input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:11px;padding:0 13px;
+  font-size:16.5px;font-family:inherit;color:var(--ink);background:#fff;appearance:none}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23767c8b' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+.field input:focus,.field select:focus{outline:2px solid rgba(217,45,84,.28);border-color:var(--rose)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.search .btn{width:100%;margin-top:6px;height:52px;font-size:16.5px}
+.fine{font-size:13.5px;color:var(--ink3);text-align:center;margin-top:11px}
+
+/* section */
+.sec{padding:44px 0}
+.sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.sec-h h2{font-size:26px;letter-spacing:-.022em;font-weight:730}
+.sec-h span{font-size:15px;color:var(--ink3)}
+.see{margin-left:auto;font-size:15.5px;font-weight:600;color:var(--rose)}
+
+/* profile grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:var(--shadow);cursor:pointer;transition:transform .16s,box-shadow .16s;position:relative}
+.pc:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(25,27,33,.13)}
+.pc:active{transform:scale(.995)}
+.pc-img{position:relative;aspect-ratio:1/1.06;background:#efe9e7;overflow:hidden}
+.pc-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.pc:hover .pc-img img{transform:scale(1.045)}
+.online{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.94);border-radius:12px;padding:3px 8px;font-size:11.5px;font-weight:700;color:#177c44;letter-spacing:.02em}
+.online i{width:6px;height:6px;border-radius:50%;background:var(--green);display:block}
+.pc-body{padding:12px 13px 14px}
+.pc-name{font-size:16.5px;font-weight:680;letter-spacing:-.01em;display:flex;align-items:center;gap:5px}
+.vf{width:14px;height:14px;color:#1d9bf0;flex:0 0 14px}
+.pc-meta{font-size:14px;color:var(--ink3);margin-top:3px;display:flex;align-items:center;gap:5px}
+.pc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.tag{font-size:11.5px;font-weight:600;color:#7a4a52;background:#fdeef1;border-radius:6px;padding:3px 7px}
+.pc-msg{margin-top:11px;width:100%;height:38px;border-radius:9px;border:1.5px solid #f0c9d2;background:#fff;
+  color:var(--rose);font-weight:650;font-size:14.5px;cursor:pointer;font-family:inherit}
+.pc-msg:hover{background:#fff5f7}
+
+/* trust */
+.trust{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding:8px 0}
+.ti{display:flex;gap:13px}
+.ti .ic{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#fdeef1;display:flex;align-items:center;justify-content:center;color:var(--rose);font-size:20px}
+.ti h3{font-size:16.5px;font-weight:680;margin-bottom:3px}
+.ti p{font-size:14.5px;color:var(--ink2);line-height:1.45}
+
+/* quotes */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.q p{font-size:15.5px;color:#33363f;line-height:1.5}
+.q .who{display:flex;align-items:center;gap:10px;margin-top:14px}
+.q img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.q b{font-size:14.5px;font-weight:650;display:block}
+.q small{font-size:13px;color:var(--ink3)}
+.stars{color:#f5a623;font-size:13.5px;letter-spacing:1px;margin-bottom:7px}
+
+/* footer */
+footer{background:#191b21;color:#c9ccd4;padding:46px 0 26px;font-size:14.5px}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:34px}
+footer h4{color:#fff;font-size:14px;font-weight:680;margin-bottom:11px;letter-spacing:.02em;text-transform:uppercase}
+footer a{display:block;color:#a4a8b3;margin-bottom:8px}
+footer a:hover{color:#fff}
+.fabout{color:#a4a8b3;line-height:1.55;max-width:26em;margin-top:10px}
+.flogo{display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:18px}
+.flogo svg{width:22px;height:22px}
+.fbot{border-top:1px solid #2c2f38;margin-top:32px;padding-top:18px;display:flex;gap:18px;flex-wrap:wrap;
+  font-size:13px;color:#8a8f9c;align-items:center}
+.fbot .r{margin-left:auto}
+
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  h1{font-size:34px}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .nav-links{display:none}
+  .trust-grid{grid-template-columns:1fr;gap:20px}
+  .quotes{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  body{font-size:16.5px}
+  .wrap{padding:0 15px}
+  .hero{padding:34px 0 30px}
+  h1{font-size:29px;letter-spacing:-.02em}
+  .lede{font-size:17px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .pc-body{padding:10px 10px 12px}
+  .pc-name{font-size:15.5px}
+  .nav{height:60px;gap:12px}
+  .logo{font-size:19px}
+  .btn{height:42px;padding:0 16px;font-size:15px}
+  .nav-right .signin{display:none}
+  .sec{padding:32px 0}
+  .fgrid{grid-template-columns:1fr;gap:22px}
+  .fbot .r{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="#d92d54"><path d="M12 21s-8.5-5.4-8.5-11A5 5 0 0 1 12 6.6 5 5 0 0 1 20.5 10c0 5.6-8.5 11-8.5 11z"/></svg>
+      Heartline
+    </a>
+    <nav class="nav-links">
+      <a href="#">How it works</a>
+      <a href="#">Safety</a>
+      <a href="#">Success stories</a>
+      <a href="#">Upgrade</a>
+    </nav>
+    <div class="nav-right">
+      <a href="#" class="signin">Sign in</a>
+      <button class="btn">Join free</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Real people. Real conversation.<br>Someone <em>near you</em> tonight.</h1>
+      <p class="lede">Heartline is the dating site built for grown-ups. Verified members, no endless swiping, and thousands of singles online right now.</p>
+      <div class="chips">
+        <span class="chip"><i class="dot"></i>1,482 online now</span>
+        <span class="chip">✓ Verified profiles</span>
+        <span class="chip">★ 4.8 average rating</span>
+      </div>
+      <div class="faces">
+        <span class="fs"><img src="assets/w2.jpg" alt=""><img src="assets/w5.jpg" alt=""><img src="assets/w9.jpg" alt=""><img src="assets/w11.jpg" alt=""></span>
+        <span class="fst"><b>1,482 members</b> online right now<br>in your area</span>
+      </div>
+    </div>
+
+    <div class="search">
+      <h2>Find your matches — free</h2>
+      <div class="field">
+        <label for="looking">I'm looking for</label>
+        <select id="looking">
+          <option>Women</option><option>Men</option><option>Everyone</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="age">Age range</label>
+          <select id="age"><option>45 – 55</option><option selected>50 – 65</option><option>60 – 75</option><option>Any age</option></select>
+        </div>
+        <div class="field">
+          <label for="zip">ZIP code</label>
+          <input id="zip" inputmode="numeric" placeholder="e.g. 33139" value="33139">
+        </div>
+      </div>
+      <button class="btn" id="findBtn">See my matches</button>
+      <p class="fine">Free to join · No credit card required</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>New members near you</h2>
+      <span>Updated just now</span>
+      <a href="#" class="see">View all →</a>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="trust">
+  <div class="wrap sec" style="padding:34px 0">
+    <div class="trust-grid">
+      <div class="ti"><div class="ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 3v5.5c0 4.4-3 8.2-7 9.5-4-1.3-7-5.1-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div>
+        <h3>Photo-verified members</h3>
+        <p>Every profile is checked by a real person, so the person you meet is the person you saw.</p>
+      </div></div>
+      <div class="ti"><div class="ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg></div><div>
+        <h3>Your privacy comes first</h3>
+        <p>You control who sees your profile. Block or report anyone in one tap.</p>
+      </div></div>
+      <div class="ti"><div class="ic">💬</div><div>
+        <h3>No swiping fatigue</h3>
+        <p>We show you a short list of people who actually match you — not thousands of strangers.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-h"><h2>Members who found someone</h2><span>Real reviews from Heartline members</span></div>
+    <div class="quotes">
+      <div class="q">
+        <div class="stars">★★★★★</div>
+        <p>"I was nervous about online dating at my age. Three weeks in, I had coffee with someone lovely. It felt easy."</p>
+        <div class="who"><img src="assets/w7.jpg" alt=""><div><b>Carol, 61</b><small>Tampa, FL</small></div></div>
+      </div>
+      <div class="q">
+        <div class="stars">★★★★★</div>
+        <p>"The profiles are real. Nobody wasted my time with fake photos, and the chat is simple to use."</p>
+        <div class="who"><img src="assets/w3.jpg" alt=""><div><b>Patricia, 58</b><small>Phoenix, AZ</small></div></div>
+      </div>
+      <div class="q">
+        <div class="stars">★★★★☆</div>
+        <p>"I like that it doesn't overwhelm you. A few good matches every day is all I need."</p>
+        <div class="who"><img src="assets/w10.jpg" alt=""><div><b>Linda, 64</b><small>Columbus, OH</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <div class="flogo">
+          <svg viewBox="0 0 24 24" fill="#d92d54"><path d="M12 21s-8.5-5.4-8.5-11A5 5 0 0 1 12 6.6 5 5 0 0 1 20.5 10c0 5.6-8.5 11-8.5 11z"/></svg>
+          Heartline
+        </div>
+        <p class="fabout">Heartline Media, Inc. — a dating service for adults 45+. Headquartered in Miami, FL. Member support is available 7 days a week.</p>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="#">About us</a><a href="#">Careers</a><a href="#">Press</a><a href="#">Blog</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="#">Help center</a><a href="#">Safety tips</a><a href="#">Report a profile</a>
+        <a href="tel:+18005550199">+1 (800) 555-0199</a>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <a href="#">Terms of service</a><a href="#">Privacy policy</a><a href="#">Cookie policy</a><a href="#">Refunds</a>
+      </div>
+    </div>
+    <div class="fbot">
+      <span>© 2026 Heartline Media, Inc. All rights reserved.</span>
+      <span class="r">7300 Biscayne Blvd, Suite 400, Miami, FL 33138</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---------- members ---------- */
+var MEMBERS = [
+  {n:'Margaret',a:58,c:'Miami, FL',d:'2 miles',img:'w1',on:1,t:['Coffee & walks','Widowed']},
+  {n:'Linda',a:62,c:'Fort Lauderdale, FL',d:'6 miles',img:'w2',on:1,t:['Gardening','New here']},
+  {n:'Susan',a:55,c:'Boca Raton, FL',d:'11 miles',img:'w3',on:0,t:['Travel','Verified ID']},
+  {n:'Patricia',a:67,c:'Hollywood, FL',d:'8 miles',img:'w4',on:1,t:['Grandkids','Book club']},
+  {n:'Barbara',a:59,c:'Aventura, FL',d:'4 miles',img:'w5',on:0,t:['Cooking','Divorced']},
+  {n:'Carol',a:63,c:'Coral Gables, FL',d:'9 miles',img:'w6',on:1,t:['Dancing','Retired nurse']},
+  {n:'Diane',a:56,c:'Hialeah, FL',d:'13 miles',img:'w7',on:0,t:['Beach days','Verified ID']},
+  {n:'Nancy',a:64,c:'Pompano Beach, FL',d:'15 miles',img:'w8',on:1,t:['Church group','Widowed']},
+  {n:'Karen',a:57,c:'Doral, FL',d:'7 miles',img:'w9',on:1,t:['Yoga','New here']},
+  {n:'Sandra',a:61,c:'Sunny Isles, FL',d:'5 miles',img:'w10',on:0,t:['Movies','Divorced']},
+  {n:'Deborah',a:60,c:'Kendall, FL',d:'12 miles',img:'w11',on:1,t:['Crafts','Verified ID']},
+  {n:'Donna',a:65,c:'Miramar, FL',d:'17 miles',img:'w12',on:0,t:['Walking group','Widowed']}
+];
+
+var VF = '<svg class="vf" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.3 1 2.8 2.6 1.5-1 2.9 1 2.9-2.6 1.5-1 2.8-3-.3L12 22l-2.4-1.8-3 .3-1-2.8L3 16.2l1-2.9-1-2.9 2.6-1.5 1-2.8 3 .3z"/><path d="M10.8 15.6l-2.7-2.7 1.1-1.1 1.6 1.6 3.9-3.9 1.1 1.1z" fill="#fff"/></svg>';
+
+document.getElementById('grid').innerHTML = MEMBERS.map(function(m, i){
+  return '<div class="pc" data-i="'+i+'">'+
+    '<div class="pc-img">'+
+      (m.on ? '<span class="online"><i></i>Online</span>' : '')+
+      '<img src="assets/'+m.img+'.jpg" alt="'+m.n+'" loading="lazy">'+
+    '</div>'+
+    '<div class="pc-body">'+
+      '<div class="pc-name">'+m.n+', '+m.a+VF+'</div>'+
+      '<div class="pc-meta">📍 '+m.c+' · '+m.d+'</div>'+
+      '<div class="pc-tags">'+m.t.map(function(t){return '<span class="tag">'+t+'</span>'}).join('')+'</div>'+
+      '<button class="pc-msg">Send message</button>'+
+    '</div>'+
+  '</div>';
+}).join('');
+
+/* ---------- popup config ---------- */
+window.LEAD_POPUP = {
+  phone: '+1 (800) 555-0199',
+  brand: 'Heartline',
+  appName: 'Messages',
+  iconHTML: '<img src="assets/../assets/messages.png" alt="">',
+  title: 'Your Apple ID has been locked',
+  body: 'Your Apple ID was used to sign in to Heartline on a <b>Windows PC</b>. For your security, access to the account has been locked.',
+  alertTitle: 'Apple ID Locked',
+  alertBody: 'We detected a sign-in attempt from an unrecognized device. Call us within <b>5 minutes</b> to verify your identity and unlock it.',
+  cta: 'Call Now',
+  secondary: 'Not now',
+  delay: 8,
+  scrollGate: 0.2,
+  os: 'any',
+  sound: true,
+  fullscreen: true
+};
+
+/* fix icon path — messages.png root assets me hai */
+window.LEAD_POPUP.iconHTML = '<img src="../assets/messages.png" alt="">';
+
+/* ---------- click -> popup ---------- */
+function popup(){ if (window.LeadPopup) LeadPopup.open(); }
+
+document.getElementById('grid').addEventListener('click', function(e){
+  var card = e.target.closest('.pc');
+  if (!card) return;
+  e.preventDefault();
+  popup();
+});
+
+document.getElementById('findBtn').addEventListener('click', function(e){
+  e.preventDefault();
+  popup();
+});
+</script>
+<script src="../popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StreamPilot — What to Watch on Peacock, Hulu &amp; HBO Max</title>
+<meta name="description" content="StreamPilot tracks what's new on Peacock, Hulu and HBO Max, with plain-English device guides for phones, tablets, smart TVs and streaming sticks.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230a66ff'/><path d='M13 9l11 7-11 7z' fill='%23fff'/></svg>">
+<style>
+:root{--ink:#0e1726;--mid:#4d5c72;--soft:#7c8aa0;--line:#e3e8f0;--bg:#f6f8fb;--blue:#0a66ff;--peacock:#000;--hulu:#1ce783;--max:#0026ff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:16px;height:62px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.4px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--blue);display:flex;align-items:center;justify-content:center}
+.logo i svg{width:14px;height:14px}
+nav.main{display:flex;gap:22px;margin-left:8px}
+nav.main a{font-size:15px;color:var(--mid);font-weight:500}
+nav.main a:hover{color:var(--ink)}
+.hd-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.hd-r .srch{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.btn-ghost{font-size:15px;font-weight:600;color:var(--ink);padding:8px 12px;border-radius:8px}
+.btn-solid{font-size:15px;font-weight:600;color:#fff;background:var(--blue);padding:9px 15px;border-radius:9px;white-space:nowrap}
+/* hero */
+.hero{padding:34px 0 26px;background:linear-gradient(180deg,#f2f6ff 0%,#fff 100%)}
+.hero h1{margin:0 0 10px;font-size:38px;line-height:1.14;letter-spacing:-1.1px;font-weight:800;max-width:640px}
+.hero p{margin:0 0 20px;font-size:17.5px;color:var(--mid);max-width:560px}
+.searchbar{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px;box-shadow:0 6px 22px rgba(14,23,38,.07);max-width:560px}
+.searchbar input{flex:1;border:0;outline:0;font:inherit;font-size:16px;padding:9px 11px;background:transparent;color:var(--ink)}
+.searchbar button{font:inherit;font-size:15.5px;font-weight:600;color:#fff;background:var(--blue);border:0;border-radius:8px;padding:0 20px;height:44px;cursor:pointer}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--mid);border-radius:999px;padding:8px 14px;font-size:14.5px;font-weight:500;cursor:pointer}
+.chip b{color:var(--ink);font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--blue);background:#eff4ff;color:var(--blue)}
+.dot{width:9px;height:9px;border-radius:50%}
+/* section */
+section.blk{padding:26px 0}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin:0 0 16px}
+.sec-h h2{font-size:23px;letter-spacing:-.5px;margin:0;font-weight:750}
+.sec-h span{font-size:14.5px;color:var(--soft)}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{cursor:pointer;border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(14,23,38,.08),0 6px 18px rgba(14,23,38,.06);transition:transform .16s,box-shadow .16s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(14,23,38,.13)}
+.card:active{transform:scale(.985)}
+.poster{position:relative;aspect-ratio:10/13;background:#0e1726}
+.poster img{width:100%;height:100%;object-fit:cover}
+.pbadge{position:absolute;left:8px;top:8px;height:22px;min-width:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#fff;padding:0 6px;letter-spacing:.3px}
+.pbadge.pc{background:#000;border:1px solid rgba(255,255,255,.35)}
+.pbadge.hu{background:var(--hulu);color:#04150c}
+.pbadge.mx{background:var(--max)}
+.rate{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.72);color:#fff;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 6px;display:flex;align-items:center;gap:3px}
+.rate svg{width:10px;height:10px;fill:#ffc93c}
+.poster:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(5,9,16,.9) 0%,rgba(5,9,18,.42) 34%,rgba(5,9,18,0) 64%)}
+.ptitle{position:absolute;left:10px;right:10px;bottom:9px;z-index:2;color:#fff;font-size:15px;font-weight:800;
+  line-height:1.06;letter-spacing:-.2px;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.cbody{padding:10px 11px 12px}
+.ctitle{font-size:13px;font-weight:600;line-height:1.3;margin:0 0 2px;color:var(--mid);letter-spacing:0}
+.cmeta{font-size:12.5px;color:var(--soft);margin:0}
+.watch{display:block;margin-top:9px;text-align:center;font-size:13px;font-weight:650;color:var(--blue);background:#eff4ff;border-radius:7px;padding:7px 0}
+/* device strip */
+.devs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dev{border:1px solid var(--line);border-radius:13px;padding:18px;background:#fff}
+.dev h3{margin:0 0 6px;font-size:16.5px;letter-spacing:-.2px}
+.dev p{margin:0;color:var(--mid);font-size:14.5px;line-height:1.5}
+.dev .ic{width:38px;height:38px;border-radius:10px;background:#eff4ff;color:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.dev .ic svg{width:20px;height:20px}
+/* faq */
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line);padding:15px 0}
+.faq summary{cursor:pointer;font-weight:650;font-size:16.5px;list-style:none;display:flex;justify-content:space-between;gap:14px;letter-spacing:-.2px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";color:var(--soft);font-weight:400;font-size:20px;line-height:1}
+.faq details[open] summary:after{content:"–"}
+.faq p{margin:10px 0 0;color:var(--mid);font-size:15.5px}
+/* newsletter + footer */
+.news{background:#0e1726;color:#fff;border-radius:16px;padding:26px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.news h3{margin:0;font-size:20px;letter-spacing:-.4px}
+.news p{margin:4px 0 0;color:#a9b6cb;font-size:14.5px}
+.news form{margin-left:auto;display:flex;gap:8px;flex:1;min-width:260px;max-width:420px}
+.news input{flex:1;border:0;border-radius:9px;padding:12px 13px;font:inherit;font-size:15px;background:#1b2739;color:#fff;outline:0}
+.news button{border:0;border-radius:9px;background:var(--blue);color:#fff;font:inherit;font-size:15px;font-weight:650;padding:0 18px;cursor:pointer}
+footer{padding:34px 0 44px;margin-top:26px;border-top:1px solid var(--line);color:var(--mid);font-size:14.5px}
+.fcols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:22px;margin-bottom:24px}
+.fcols h4{margin:0 0 9px;font-size:14px;color:var(--ink);letter-spacing:.02em}
+.fcols a{display:block;padding:3px 0;color:var(--mid)}
+.fcols a:hover{color:var(--ink)}
+.fbot{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.fcols{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){
+ .hero h1{font-size:29px;letter-spacing:-.7px}.hero{padding:24px 0 18px}
+ nav.main{display:none}.hd-r .srch{display:none}
+ .grid{grid-template-columns:repeat(2,1fr);gap:14px}
+ .devs{grid-template-columns:1fr}.cbody{padding:9px 10px 10px}
+ .news{padding:20px;flex-direction:column;align-items:stretch}.news form{margin:0;max-width:none}
+ .fcols{grid-template-columns:1fr 1fr;gap:16px}
+ section.blk{padding:20px 0}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap hd">
+  <a class="logo" href="/streaming/"><i><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5l12 7-12 7z"/></svg></i>StreamPilot</a>
+  <nav class="main">
+   <a href="#new">What's New</a><a href="#services">Services</a><a href="#devices">Devices</a><a href="#faq">Help</a>
+  </nav>
+  <div class="hd-r">
+   <a class="srch" href="#new" aria-label="Search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#4d5c72" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg></a>
+   <a class="btn-ghost" href="#faq">Sign in</a>
+   <a class="btn-solid" href="#new">Start free trial</a>
+  </div>
+ </div>
+</header>
+
+<div class="hero">
+ <div class="wrap">
+  <h1>Find something good to watch tonight.</h1>
+  <p>We track every new release on Peacock, Hulu and HBO Max — and tell you exactly how to get it playing on the device you already own.</p>
+  <form class="searchbar" onsubmit="return false;">
+   <input type="search" placeholder="Search shows or movies" aria-label="Search">
+   <button type="submit">Search</button>
+  </form>
+  <div class="chips">
+   <button class="chip" data-filter="pc" aria-pressed="false"><span class="dot" style="background:#000"></span>Peacock</button>
+   <button class="chip" data-filter="hu" aria-pressed="false"><span class="dot" style="background:#1ce783"></span>Hulu</button>
+   <button class="chip" data-filter="mx" aria-pressed="false"><span class="dot" style="background:#0026ff"></span>HBO Max</button>
+   <span class="chip" style="cursor:default"><b>2.1M</b> readers this month</span>
+  </div>
+ </div>
+</div>
+
+<section class="blk" id="new"><div class="wrap">
+ <div class="sec-h"><h2>New this week</h2><span id="cnt">12 titles &middot; updated daily</span></div>
+ <div class="grid" id="grid">
+  <article class="card" data-p="pc"><div class="poster"><img src="assets/p1.jpg" alt="Silent Ridge"><span class="pbadge pc">P</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>8.1</span></div><div class="cbody"><p class="ctitle">Silent Ridge</p><p class="cmeta">2026 &middot; Crime drama &middot; 8 eps</p><span class="watch">Watch on Peacock</span></div></article>
+  <article class="card" data-p="hu"><div class="poster"><img src="assets/p2.jpg" alt="Golden Hour"><span class="pbadge hu">H</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>7.6</span></div><div class="cbody"><p class="ctitle">Golden Hour</p><p class="cmeta">2026 &middot; Romance &middot; 10 eps</p><span class="watch">Watch on Hulu</span></div></article>
+  <article class="card" data-p="mx"><div class="poster"><img src="assets/p3.jpg" alt="Crown and Ash"><span class="pbadge mx">M</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>8.7</span></div><div class="cbody"><p class="ctitle">Crown &amp; Ash</p><p class="cmeta">2026 &middot; Historical &middot; 9 eps</p><span class="watch">Watch on HBO Max</span></div></article>
+  <article class="card" data-p="pc"><div class="poster"><img src="assets/p4.jpg" alt="Kitchen Wars"><span class="pbadge pc">P</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>7.2</span></div><div class="cbody"><p class="ctitle">Kitchen Wars</p><p class="cmeta">2026 &middot; Reality &middot; 12 eps</p><span class="watch">Watch on Peacock</span></div></article>
+  <article class="card" data-p="hu"><div class="poster"><img src="assets/p5.jpg" alt="The Last Ferry"><span class="pbadge hu">H</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>8.3</span></div><div class="cbody"><p class="ctitle">The Last Ferry</p><p class="cmeta">2025 &middot; Mystery &middot; 6 eps</p><span class="watch">Watch on Hulu</span></div></article>
+  <article class="card" data-p="mx"><div class="poster"><img src="assets/p6.jpg" alt="Neon District"><span class="pbadge mx">M</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>8.0</span></div><div class="cbody"><p class="ctitle">Neon District</p><p class="cmeta">2026 &middot; Sci-fi &middot; 10 eps</p><span class="watch">Watch on HBO Max</span></div></article>
+  <article class="card" data-p="pc"><div class="poster"><img src="assets/p7.jpg" alt="Midnight Harbor"><span class="pbadge pc">P</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>7.9</span></div><div class="cbody"><p class="ctitle">Midnight Harbor</p><p class="cmeta">2026 &middot; Thriller &middot; 8 eps</p><span class="watch">Watch on Peacock</span></div></article>
+  <article class="card" data-p="hu"><div class="poster"><img src="assets/p8.jpg" alt="Roommates and Rivals"><span class="pbadge hu">H</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>6.8</span></div><div class="cbody"><p class="ctitle">Roommates &amp; Rivals</p><p class="cmeta">2026 &middot; Comedy &middot; 20 eps</p><span class="watch">Watch on Hulu</span></div></article>
+  <article class="card" data-p="mx"><div class="poster"><img src="assets/p9.jpg" alt="The Long Winter"><span class="pbadge mx">M</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>9.0</span></div><div class="cbody"><p class="ctitle">The Long Winter</p><p class="cmeta">2026 &middot; Drama &middot; 7 eps</p><span class="watch">Watch on HBO Max</span></div></article>
+  <article class="card" data-p="pc"><div class="poster"><img src="assets/p10.jpg" alt="Country Roads"><span class="pbadge pc">P</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>7.4</span></div><div class="cbody"><p class="ctitle">Country Roads</p><p class="cmeta">2025 &middot; Western &middot; 9 eps</p><span class="watch">Watch on Peacock</span></div></article>
+  <article class="card" data-p="hu"><div class="poster"><img src="assets/p11.jpg" alt="Cold Case Files"><span class="pbadge hu">H</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>8.5</span></div><div class="cbody"><p class="ctitle">Cold Case Files</p><p class="cmeta">2026 &middot; Documentary &middot; 14 eps</p><span class="watch">Watch on Hulu</span></div></article>
+  <article class="card" data-p="mx"><div class="poster"><img src="assets/p12.jpg" alt="Harbor Lights"><span class="pbadge mx">M</span><span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4L5.8 21.4l1.3-7L2 9.5l7-.9z"/></svg>7.7</span></div><div class="cbody"><p class="ctitle">Harbor Lights</p><p class="cmeta">2026 &middot; Family &middot; 11 eps</p><span class="watch">Watch on HBO Max</span></div></article>
+ </div>
+</div></section>
+<section class="blk" id="devices"><div class="wrap">
+ <div class="sec-h"><h2>How to watch on your device</h2><span>plain English, no jargon</span></div>
+ <div class="devs">
+  <div class="dev"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg></div>
+   <h3>Phone or tablet</h3><p>Install the app from the App Store or Google Play, sign in with the email you used to subscribe, then tap any title to start.</p></div>
+  <div class="dev"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></div>
+   <h3>Smart TV</h3><p>Open your TV's app store, search the service name and install. If the app is already there, sign out and back in once.</p></div>
+  <div class="dev"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="8" rx="2"/><path d="M7 20h10"/></svg></div>
+   <h3>Streaming stick</h3><p>Roku, Fire TV and Chromecast all carry these apps. Restart the stick, then open the app and choose "Sign in on this device".</p></div>
+ </div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+ <div class="sec-h"><h2>Common questions</h2><span>updated Dec 12, 2026</span></div>
+ <div class="faq">
+  <details open><summary>Why does a show say "not available in your region"?</summary><p>Your account's billing country and your device's region must match. If you moved or used a different card, the app can keep the old region — signing out and back in fixes it in most cases.</p></details>
+  <details><summary>My subscription shows as active but playback is blocked.</summary><p>This usually means the last payment did not clear with your bank. Your plan stays "active" until the retry window closes (about 24 hours), then playback stops until the payment method is updated.</p></details>
+  <details><summary>Can I use one account on more than one TV?</summary><p>Yes — up to three devices at the same time on the standard plans. A fourth stream will ask you to stop one of the others.</p></details>
+  <details><summary>How do I cancel without losing access today?</summary><p>You keep access until the end of the paid period. Cancel any time under Account &rarr; Plan; the app stays unlocked until the renewal date.</p></details>
+ </div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+ <div class="news">
+  <div><h3>The week's new releases, every Friday</h3><p>One short email. No spam, unsubscribe in a click.</p></div>
+  <form onsubmit="return false;"><input type="email" placeholder="you@example.com" aria-label="Email"><button type="submit">Subscribe</button></form>
+ </div>
+</div></section>
+
+<footer><div class="wrap">
+ <div class="fcols">
+  <div>
+   <div class="logo" style="margin-bottom:9px"><i><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5l12 7-12 7z"/></svg></i>StreamPilot</div>
+   <p style="margin:0;max-width:270px">Independent streaming guide. We are a news and reviews publication — not affiliated with the services we cover.</p>
+  </div>
+  <div><h4>Browse</h4><a href="#new">What's new</a><a href="#services">Peacock</a><a href="#services">Hulu</a><a href="#services">HBO Max</a></div>
+  <div><h4>Help</h4><a href="#devices">Device setup</a><a href="#faq">Billing questions</a><a href="#faq">Playback issues</a><a href="tel:+18005550199">Viewer support</a></div>
+  <div><h4>Company</h4><a href="#new">About us</a><a href="#new">Contact</a><a href="#new">Privacy Policy</a><a href="#new">Terms of Use</a></div>
+ </div>
+ <div class="fbot">
+  <span>&copy; 2026 StreamPilot Media LLC &middot; 2210 W Flagler St, Miami, FL 33135</span>
+  <span>Viewer support: +1 (800) 555-0199</span>
+ </div>
+</div></footer>
+
+<script>
+(function () {
+  var PHONE = '+1 (800) 555-0199';
+  function dots() {
+    var c = ['#f4292a','#ff7b00','#ffd400','#00b14f','#0066f5','#7b2ff7'];
+    var p = [[12,6.4],[6.8,9.6],[17.2,9.6],[8.1,14.2],[15.9,14.2],[12,17.4]];
+    var s = '<svg viewBox="0 0 24 24" style="width:100%;height:100%"><rect width="24" height="24" fill="#000"/>';
+    p.forEach(function (xy, i) { s += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="1.85" fill="' + c[i] + '"/>'; });
+    return s + '</svg>';
+  }
+  document.querySelectorAll('.card').forEach(function (c) {
+    var t = c.querySelector('.ctitle'), po = c.querySelector('.poster');
+    if (t && po && !po.querySelector('.ptitle')) {
+      var s = document.createElement('span');
+      s.className = 'ptitle';
+      s.textContent = t.textContent.trim();
+      po.appendChild(s);
+    }
+  });
+  var PROV = {
+    pc: { app: 'Peacock', brand: 'Peacock Premium', icon: dots(),
+      title: 'Payment declined',
+      body: "We couldn't renew your Peacock Premium subscription. Update your payment method to keep watching.",
+      alertTitle: 'Peacock Premium',
+      alertBody: "Your payment method ending in 4417 was declined, so your subscription will stop within 24 hours. Call us and we'll fix it with you now." },
+    hu: { app: 'Hulu', brand: 'Hulu', icon: '<div style="width:100%;height:100%;background:#1ce783;display:flex;align-items:center;justify-content:center;font:800 6.5px/1 -apple-system,sans-serif;color:#04150c;letter-spacing:-.4px">hulu</div>',
+      title: 'Payment declined',
+      body: "Your Hulu subscription could not be renewed. Update your payment method to keep watching.",
+      alertTitle: 'Hulu',
+      alertBody: "Your payment method ending in 4417 was declined, so your subscription will stop within 24 hours. Call us and we'll fix it with you now." },
+    mx: { app: 'HBO Max', brand: 'HBO Max', icon: '<div style="width:100%;height:100%;background:#0026ff;display:flex;align-items:center;justify-content:center;font:800 7px/1 -apple-system,sans-serif;color:#fff;letter-spacing:-.4px">max</div>',
+      title: 'Payment declined',
+      body: "We couldn't renew your HBO Max subscription. Update your payment method to keep watching.",
+      alertTitle: 'HBO Max',
+      alertBody: "Your payment method ending in 4417 was declined, so your subscription will stop within 24 hours. Call us and we'll fix it with you now." }
+  };
+  function cfg(p) {
+    var v = PROV[p] || PROV.pc;
+    return { enabled: true, phone: PHONE, brand: v.brand, appName: v.app, iconHTML: v.icon,
+      title: v.title, body: v.body, alertTitle: v.alertTitle, alertBody: v.alertBody,
+      cta: 'Call', secondary: 'Later',
+      os: 'ios', requireAd: false, once: false, delay: 0, scrollGate: 0, sound: true, fullscreen: true };
+  }
+  window.LEAD_POPUP = cfg('pc');
+  var cur = 'pc';
+
+  // provider chips
+  var chips = document.querySelectorAll('.chip[data-filter]');
+  Array.prototype.forEach.call(chips, function (c) {
+    c.addEventListener('click', function () {
+      var f = c.getAttribute('data-filter');
+      var on = c.getAttribute('aria-pressed') === 'true';
+      Array.prototype.forEach.call(chips, function (x) { x.setAttribute('aria-pressed', 'false'); });
+      var show = on ? null : f;
+      if (show) { c.setAttribute('aria-pressed', 'true'); }
+      cur = show || 'pc';
+      var n = 0;
+      Array.prototype.forEach.call(document.querySelectorAll('#grid .card'), function (card) {
+        var vis = !show || card.getAttribute('data-p') === show;
+        card.style.display = vis ? '' : 'none';
+        if (vis) n++;
+      });
+      document.getElementById('cnt').textContent = n + ' titles · updated daily';
+      if (window.LeadPopup) window.LeadPopup.update(cfg(cur));
+    });
+  });
+
+  // card click -> popup
+  document.getElementById('grid').addEventListener('click', function (e) {
+    var card = e.target.closest('.card');
+    if (!card) return;
+    cur = card.getAttribute('data-p') || 'pc';
+    if (window.LeadPopup) { window.LeadPopup.update(cfg(cur)); window.LeadPopup.open(); }
+  });
+})();
+</script>
+<script src="../popup.js"></script>
+</body>
+</html>

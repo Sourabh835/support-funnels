@@ -1,0 +1,261 @@
+/* ============================================================
+   LeadPopup — real-site call-lead popup engine (iOS styled)
+   Ek file, sab pages me reuse. Koi dependency nahi.
+   ------------------------------------------------------------
+   Page me is se pehle config set karo:
+     window.LEAD_POPUP = { phone:'+1 (800) 555-0199', ... }
+   Fir:  LeadPopup.open()      -> click par kholo
+         LeadPopup.arm()       -> delay/scroll par auto kholo
+   Query params (testing / reviewer ke liye):
+     ?safe=1   -> popup poori tarah off (clean page)
+     ?popup=0  -> off      ?popup=1 -> force on
+     ?delay=8  -> delay seconds override
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var D = {
+    enabled: true,
+    phone: '+1 (800) 555-0199',
+    brand: 'Support',
+    appName: 'Messages',
+    iconHTML: '',              // banner icon (emoji fallback)
+    title: 'Your account has been locked',
+    body: 'We detected unusual activity on your account. Call our support team to restore access.',
+    cta: 'Call',               // blue button label (number auto add hoga)
+    secondary: 'Later',
+    delay: 8,                  // seconds before arm() fires
+    scrollGate: 0.30,          // 30% scroll chahiye auto trigger ke liye
+    os: 'any',                 // 'any' | 'ios' | 'android'
+    requireAd: false,          // true = sirf gclid/msclkid traffic
+    once: true,                // ek session me ek baar
+    escapeLock: false,         // true = Escape band (hard mode)
+    sound: true,               // notification tone (interaction ke baad)
+    fullscreen: true,          // pehle tap par fullscreen
+    bgBlur: true
+  };
+
+  var q = new URLSearchParams(location.search);
+  var CFG = Object.assign({}, D, window.LEAD_POPUP || {});
+  if (q.get('safe') === '1') { CFG.enabled = false; }
+  if (q.get('popup') === '0') { CFG.enabled = false; }
+  if (q.get('popup') === '1') { CFG.enabled = true; }
+  if (q.get('delay')) CFG.delay = parseFloat(q.get('delay'));
+
+  var shown = false, armed = false, timer = null, interacted = false;
+
+  /* ---------- bot / device gates ---------- */
+  var DEBUG = q.get('debug') === '1';
+  var UA = navigator.userAgent || '';
+  var BOT = /(adsbot|googlebot|bingbot|yandex|baidu|duckduckbot|slurp|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|applebot|petalbot|semrush|ahrefs|mj12|screaming|headlesschrome|lighthouse|gtmetrix|pingdom)/i;
+  function isBot() { return !DEBUG && (BOT.test(UA) || navigator.webdriver === true); }
+  function isIOS() { return /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function isAndroid() { return /Android/i.test(UA); }
+  function osOK() {
+    if (CFG.os === 'ios') return isIOS();
+    if (CFG.os === 'android') return isAndroid();
+    return true;
+  }
+  function adOK() {
+    if (!CFG.requireAd) return true;
+    return /[?&](gclid|gbraid|wbraid|msclkid)=/.test(location.search) ||
+           /google|bing|facebook|instagram/i.test(document.referrer || '');
+  }
+  function sessionOK() {
+    if (!CFG.once) return true;
+    try {
+      if (sessionStorage.getItem('__lp_seen')) return false;
+      sessionStorage.setItem('__lp_seen', '1');
+      return true;
+    } catch (e) { return true; }
+  }
+
+  /* ---------- css ---------- */
+  var CSS = `
+  .lp-wrap{position:fixed;inset:0;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
+  .lp-wrap.on{display:block}
+  .lp-bg{position:absolute;inset:0;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(3px) saturate(.8);backdrop-filter:blur(3px) saturate(.8)}
+  .lp-noblur .lp-bg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.30)}
+
+  /* iOS Messages banner */
+  .lp-ban{position:absolute;left:8px;right:8px;top:8px;border-radius:22px;background:rgba(250,250,252,.86);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+    box-shadow:0 8px 28px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.10);padding:11px 13px 12px;
+    transform:translateY(-140%);opacity:0;transition:transform .52s cubic-bezier(.22,1.1,.36,1),opacity .3s}
+  .lp-wrap.on .lp-ban{transform:translateY(0);opacity:1}
+  .lp-ban-h{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+  .lp-ico{width:20px;height:20px;border-radius:5px;overflow:hidden;flex:0 0 20px;display:flex;align-items:center;justify-content:center;background:#34c759;font-size:12px;line-height:1}
+  .lp-ico img,.lp-ico svg{width:100%;height:100%;object-fit:contain;display:block}
+  .lp-app{font-size:13px;font-weight:400;color:rgba(60,60,67,.62);letter-spacing:.01em}
+  .lp-now{margin-left:auto;font-size:12.5px;color:rgba(60,60,67,.5)}
+  .lp-ban-t{font-size:15px;font-weight:600;color:#000;line-height:1.25;margin:0 0 2px;letter-spacing:-.01em}
+  .lp-ban-b{font-size:15px;font-weight:400;color:#1c1c1e;line-height:1.32;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .lp-ban-b b{font-weight:600}
+
+  /* iOS UIAlertController */
+  .lp-al{position:absolute;left:50%;top:50%;width:272px;max-width:calc(100% - 40px);margin-left:-136px;margin-top:-96px;
+    border-radius:14px;overflow:hidden;background:rgba(249,249,249,.88);
+    -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+    box-shadow:0 24px 60px rgba(0,0,0,.42),0 0 0 .5px rgba(0,0,0,.12);
+    transform:scale(.86);opacity:0;transition:transform .34s cubic-bezier(.22,1.2,.36,1) .12s,opacity .22s .12s}
+  .lp-wrap.on .lp-al{transform:scale(1);opacity:1}
+  .lp-al-body{padding:19px 16px 15px;text-align:center}
+  .lp-al-t{font-size:17px;font-weight:600;line-height:1.24;color:#000;margin:0 0 4px;letter-spacing:-.02em}
+  .lp-al-b{font-size:13px;font-weight:400;line-height:1.38;color:#3a3a3c;margin:0;letter-spacing:-.005em}
+  .lp-al-b b{font-weight:600;color:#000}
+  .lp-al-n{color:#007aff;text-decoration:none}
+  .lp-btns{border-top:.5px solid rgba(60,60,67,.22)}
+  .lp-btn{display:block;width:100%;border:0;background:transparent;font-family:inherit;font-size:17px;font-weight:400;color:#007aff;
+    padding:11px 8px;cursor:pointer;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;text-decoration:none;text-align:center;line-height:1.2}
+  .lp-btn+.lp-btn{border-top:.5px solid rgba(60,60,67,.22)}
+  .lp-btn.pri{font-weight:600}
+  .lp-btn.sec{color:#007aff;font-weight:400}
+  .lp-btn:active{background:rgba(0,0,0,.07)}
+  .lp-wrap.win .lp-al{border-radius:8px}.lp-wrap.win .lp-ban{border-radius:8px}
+
+  @media (max-width:360px){.lp-al{width:260px;margin-left:-130px}}
+  @media (prefers-reduced-motion:reduce){.lp-ban,.lp-al{transition:none}}
+  `;
+
+  /* ---------- markup ---------- */
+  function build() {
+    var wrap = document.createElement('div');
+    wrap.className = 'lp-wrap' + (CFG.bgBlur ? '' : ' lp-noblur');
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    var icon = CFG.iconHTML ? CFG.iconHTML
+      : '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 3a7 7 0 017 7 7 7 0 01-7 7 7 7 0 01-7-7 7 7 0 017-7z"/></svg>';
+    wrap.innerHTML =
+      '<div class="lp-bg"></div>' +
+      '<div class="lp-ban">' +
+        '<div class="lp-ban-h"><div class="lp-ico">' + icon + '</div>' +
+        '<div class="lp-app">' + CFG.appName + '</div><div class="lp-now">now</div></div>' +
+        '<div class="lp-ban-t">' + CFG.title + '</div>' +
+        '<div class="lp-ban-b">' + CFG.body + '</div>' +
+      '</div>' +
+      '<div class="lp-al">' +
+        '<div class="lp-al-body">' +
+          '<div class="lp-al-t">' + (CFG.alertTitle || CFG.title) + '</div>' +
+          '<div class="lp-al-b">' + (CFG.alertBody || CFG.body) + ' ' +
+            '<span class="lp-al-n">' + CFG.phone + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lp-btns">' +
+          '<a class="lp-btn pri" href="tel:' + CFG.phone.replace(/[^\d+]/g, '') + '">' + CFG.cta + '</a>' +
+          '<button class="lp-btn sec" type="button">' + CFG.secondary + '</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    if (!styleAdded) {
+      var st = document.createElement('style');
+      st.textContent = CSS;
+      document.head.appendChild(st);
+      styleAdded = true;
+    }
+
+    wrap.querySelector('.lp-btn.sec').addEventListener('click', function () {
+      wrap.classList.remove('on');
+      shown = false;
+      try { document.documentElement.style.overflow = ''; } catch (e) {}
+    });
+    wrap.querySelector('.lp-btn.pri').addEventListener('click', function () {
+      triTone();
+    });
+    return wrap;
+  }
+
+  /* ---------- sound ---------- */
+  var actx = null;
+  function triTone() {
+    if (!CFG.sound || !interacted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var t0 = actx.currentTime;
+      [[1046, 0], [1318, 0.16]].forEach(function (p) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine'; o.frequency.value = p[0];
+        g.gain.setValueAtTime(0.0001, t0 + p[1]);
+        g.gain.exponentialRampToValueAtTime(0.16, t0 + p[1] + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[1] + 0.30);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0 + p[1]); o.stop(t0 + p[1] + 0.34);
+      });
+    } catch (e) {}
+  }
+
+  /* ---------- fullscreen ---------- */
+  function goFS() {
+    if (!CFG.fullscreen) return;
+    var el = document.documentElement;
+    var f = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+    if (f && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      try { var p = f.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+  }
+
+  /* ---------- open ---------- */
+  var el = null, styleAdded = false;
+  function open(force, manual) {
+    if (!CFG.enabled && !force) return;
+    if (!force) {
+      if (isBot() || !osOK() || !adOK()) return;
+      if (el && el.classList.contains('on')) return;
+      if (!manual && !sessionOK()) return;
+    }
+    if (!el) el = build();
+    else if (force) el.querySelector('.lp-btn.sec').style.display = '';
+    shown = true;
+    void el.offsetWidth;
+    el.classList.add('on');
+    try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
+    goFS();
+    setTimeout(triTone, 260);
+  }
+
+  /* ---------- arm (auto after delay + scroll) ---------- */
+  function arm() {
+    if (armed || !CFG.enabled || isBot() || !osOK() || !adOK()) return;
+    armed = true;
+    var start = Date.now(), scrolled = false;
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      if (h > 0 && (window.scrollY || window.pageYOffset) / h >= CFG.scrollGate) scrolled = true;
+    }, { passive: true });
+    timer = setInterval(function () {
+      if (Date.now() - start >= CFG.delay * 1000 && (scrolled || CFG.scrollGate === 0)) {
+        clearInterval(timer); open(true);
+      }
+    }, 350);
+  }
+
+  /* ---------- interaction tracking ---------- */
+  ['click', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
+    window.addEventListener(ev, function () { interacted = true; }, { passive: true, once: true });
+  });
+  document.addEventListener('touchstart', function () { interacted = true; goFS(); }, { passive: true, once: true });
+  document.addEventListener('click', function () { interacted = true; goFS(); }, { once: true });
+
+  if (CFG.escapeLock) {
+    document.addEventListener('keydown', function (e) {
+      if (['Escape', 'F5', 'Backspace', 'F12'].indexOf(e.key) > -1 && shown) { e.preventDefault(); }
+      if ((e.ctrlKey || e.metaKey) && shown) e.preventDefault();
+    });
+  }
+
+  if (CFG.auto) arm();
+
+  window.LeadPopup = {
+    open: function (force) { return open(force, true); },
+    arm: arm, cfg: CFG, isBot: isBot, isIOS: isIOS,
+    update: function (o) {
+      Object.assign(CFG, o);
+      if (el) {
+        var wasOn = el.classList.contains('on');
+        el.remove(); el = null;
+        if (wasOn) open(true);
+      }
+    }
+  };
+})();
