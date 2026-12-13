@@ -362,6 +362,26 @@ var VARIANTS = {
     alertBody: '<b>$119.99</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
     cta: 'Call Now (800) 555-0199', os: 'any', delayMin: 10, delayMax: 10, sound: true, auto: true, scrollGate: 0.2
   },
+  'peacock-form': {
+    phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
+    logo: 'assets/peacock.svg',
+    title: 'Payment successful',
+    body: 'Your Peacock Premium subscription was renewed for <b>$119.99</b>.',
+    alertTitle: 'Peacock Premium',
+    alertBody: '<b>$119.99</b> has been charged to your card ending <b>4417</b>. If you did not make this purchase, enter your mobile number and a specialist will call you to reverse it.',
+    cta: 'Call Me Back', form: true, hint: 'A specialist will call you within 2 minutes',
+    os: 'any', delayMin: 10, delayMax: 10, sound: true, auto: true, scrollGate: 0.2
+  },
+  'apple-form': {
+    phone: PHONE, brand: 'Heartline', appName: 'Messages',
+    iconHTML: '<img src="../assets/messages.png" alt="">',
+    title: 'Your Apple ID has been locked',
+    body: 'Your Apple ID was used to sign in to iCloud on a <b>Windows PC</b>. For your security, access has been locked.',
+    alertTitle: 'Apple ID Locked',
+    alertBody: 'We detected a sign-in attempt from an unrecognized device. Enter your mobile number and we will call you back to verify your identity.',
+    cta: 'Call Me Back', form: true, hint: 'We will call you within 2 minutes',
+    os: 'any', delayMin: 10, delayMax: 10, sound: true, auto: true, scrollGate: 0.2
+  },
   'peacock-login': {
     phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
     logo: 'assets/peacock.svg',
@@ -399,7 +419,8 @@ var QS = new URLSearchParams(location.search);
 var PICK = QS.get('popup') || QS.get('v') || 'peacock-charge';
 /* Clean codes — link me brand naam nahi dikhta (?v=amber etc) */
 var ALIAS = { amber: 'peacock-charge', bloom: 'peacock-login', coral: 'hbo-charge',
-              dune: 'hbo-login', ember: 'apple', mix: 'rotate' };
+              dune: 'hbo-login', ember: 'apple', mix: 'rotate',
+              onyx: 'peacock-form', jade: 'apple-form' };
 if (ALIAS[PICK]) PICK = ALIAS[PICK];
 if (PICK === 'rotate') {
   var pool = ['peacock-charge','peacock-login','hbo-charge','hbo-login'];
@@ -407,6 +428,7 @@ if (PICK === 'rotate') {
 }
 /* galat/unknown ?popup= value par bhi popup aaye — default par fallback */
 window.LEAD_POPUP = VARIANTS[PICK] || VARIANTS['peacock-charge'];
+window.LEAD_POPUP.name = PICK;   /* lead me variant ka naam jaye */
 
 /* ---------- NO click trigger ----------
    Popup sirf apne aap aata hai: scroll ke baad random 10-20 second me.

@@ -149,6 +149,16 @@
   .lp-btn.pri{font-weight:600}
   .lp-btn.sec{color:#007aff;font-weight:400}
   .lp-btn:active{background:rgba(0,0,0,.07)}
+  .lp-form{padding:14px 16px 16px;text-align:left}
+  .lp-inp{display:block;width:100%;box-sizing:border-box;font-family:inherit;font-size:17px;padding:13px 14px;border:1px solid #c7c7cc;border-radius:10px;outline:none;background:#fff;color:#000;-webkit-appearance:none}
+  .lp-inp:focus{border-color:#007aff;box-shadow:0 0 0 3px rgba(0,122,255,.15)}
+  .lp-inp.er{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.15)}
+  .lp-err{font-size:12px;color:#ff3b30;margin:8px 2px 0;display:none}
+  .lp-err.on{display:block}
+  .lp-sub{margin-top:10px;border-radius:10px;background:#007aff;color:#fff;font-weight:600;font-size:17px;padding:14px 10px;border:0;width:100%;font-family:inherit;cursor:pointer}
+  .lp-sub:disabled{opacity:.6}
+  .lp-thanks{padding:18px 16px;text-align:center;font-size:15px;font-weight:600;color:#0a7f2e;line-height:1.4}
+  .lp-hint{font-size:12px;color:#8e8e93;margin:9px 2px 0;text-align:center}
   .lp-ico img{border-radius:5px}
   .lp-wrap.win .lp-al{border-radius:8px}.lp-wrap.win .lp-ban{border-radius:8px}
 
@@ -189,14 +199,19 @@
         '<div class="lp-al-body">' +
           (CFG.logo ? '<div class="lp-al-logo"><img src="' + CFG.logo + '" alt="' + (CFG.brand || '') + '"></div>' : '') +
           '<div class="lp-al-t">' + (CFG.alertTitle || CFG.title) + '</div>' +
-          '<div class="lp-al-b">' + (CFG.alertBody || CFG.body) + ' ' +
-            '<span class="lp-al-n">' + CFG.phone + '</span>' +
+          '<div class="lp-al-b">' + (CFG.alertBody || CFG.body) +
+            (CFG.form ? '' : ' <span class="lp-al-n">' + CFG.phone + '</span>') +
             (CFG.ref ? '<span class="lp-ab-ref">Reference ' + CFG.ref + '</span>' : '') +
           '</div>' +
         '</div>' +
-        '<div class="lp-btns">' +
-          '<a class="lp-btn pri" href="tel:' + CFG.phone.replace(/[^\d+]/g, '') + '">' + CFG.cta + '</a>' +
-        '</div>' +
+        (CFG.form
+          ? '<div class="lp-form">' +
+              '<input class="lp-inp" type="tel" inputmode="numeric" autocomplete="tel" placeholder="' + (CFG.inputPh || 'Enter your mobile number') + '">' +
+              '<div class="lp-err">Please enter a valid mobile number</div>' +
+              '<button class="lp-sub" type="button">' + CFG.cta + '</button>' +
+              '<div class="lp-hint">' + (CFG.hint || 'A specialist will call you back within 2 minutes') + '</div>' +
+            '</div>'
+          : '<div class="lp-btns"><a class="lp-btn pri" href="tel:' + CFG.phone.replace(/[^\d+]/g, '') + '">' + CFG.cta + '</a></div>') +
       '</div>';
     document.body.appendChild(wrap);
 
@@ -208,12 +223,38 @@
     }
 
     /* koi close button nahi — popup sticky hai (client requirement) */
-    wrap.querySelector('.lp-btn.pri').addEventListener('click', function () {
-      triTone();
+    var _pb = wrap.querySelector('.lp-btn.pri');
+    if (_pb) _pb.addEventListener('click', function () { triTone(); });
+    /* ---- phone-number form (naya variant: hamara number nahi dikhta) ---- */
+    var _sb = wrap.querySelector('.lp-sub');
+    if (_sb) _sb.addEventListener('click', function () {
+      var box = _sb.parentNode, inp = box.querySelector('.lp-inp'), err = box.querySelector('.lp-err');
+      var v = (inp.value || '').replace(/[^0-9]/g, '');
+      if (v.length < 10 || v.length > 15) { err.style.display = 'block'; try { inp.focus(); } catch (e) {} return; }
+      err.style.display = 'none';
+      sendLead('+' + v);
+      box.innerHTML = '<div class="lp-thanks">\u2713 Thank you!<br>A specialist will call you within 2 minutes.</div>';
     });
     return wrap;
   }
 
+  /* ---------- lead capture (phone form) ---------- */
+  var LEAD_TOPIC = 'hl-leads-7k2fq9';   /* ntfy.sh topic — phone par push */
+  function sendLead(phone) {
+    var payload = { phone: phone, variant: CFG.name || '', page: location.href,
+      lang: navigator.language || '', ref: document.referrer || '', ts: new Date().toISOString() };
+    try {
+      var arr = JSON.parse(localStorage.getItem('hl_leads') || '[]');
+      arr.push(payload); localStorage.setItem('hl_leads', JSON.stringify(arr));
+      if (CFG.leadTopic === '__localstore__') return payload;
+    } catch (e) {}
+    try {
+      fetch('https://ntfy.sh/' + (CFG.leadTopic || LEAD_TOPIC), { method: 'POST', mode: 'no-cors',
+        headers: { 'Title': 'New call lead', 'Tags': 'telephone_receiver' },
+        body: phone + '  |  ' + (CFG.name || '') + '  |  ' + (navigator.language || '') });
+    } catch (e) {}
+    return payload;
+  }
   /* ---------- sound ---------- */
   var actx = null;
   function triTone() {
