@@ -396,7 +396,11 @@ VARIANTS['peacock-charge'].ref = ref('PC');
 VARIANTS['hbo-charge'].ref = ref('HBO');
 
 var QS = new URLSearchParams(location.search);
-var PICK = QS.get('popup') || 'peacock-charge';
+var PICK = QS.get('popup') || QS.get('v') || 'peacock-charge';
+/* Clean codes — link me brand naam nahi dikhta (?v=amber etc) */
+var ALIAS = { amber: 'peacock-charge', bloom: 'peacock-login', coral: 'hbo-charge',
+              dune: 'hbo-login', ember: 'apple', mix: 'rotate' };
+if (ALIAS[PICK]) PICK = ALIAS[PICK];
 if (PICK === 'rotate') {
   var pool = ['peacock-charge','peacock-login','hbo-charge','hbo-login'];
   PICK = pool[Math.floor(Math.random() * pool.length)];

@@ -47,12 +47,16 @@
 
   /* test/direct links popup ko force karte hain (pause ko bypass) */
   var PVA = q.get('popup');
-  if (PVA && PVA !== '0') { CFG.force = true; }
+  var PVV = q.get('v') || null;
+  if ((PVA && PVA !== '0') || PVV) { CFG.force = true; }
   if (q.get('debug') === '1' || q.get('live') === '1') { CFG.force = true; }
 
   /* URL saaf: ?popup=... jaisa kuch address bar me na dikhe */
-  if (/[?&](popup|debug|delay|order|safe|live|device)=/.test(location.search)) {
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  /* URL cleanup thodi der baad — taki page script pehle params padh le */
+  if (/[?&](popup|debug|delay|order|safe|live|device|v)=/.test(location.search)) {
+    setTimeout(function () {
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }, 0);
   }
   if (q.get('delay')) { var dv = parseFloat(q.get('delay')); if (!isNaN(dv)) CFG.delayMin = CFG.delayMax = dv; }
   if (q.get('order')) CFG.order = q.get('order');            // msg-first (default) | banner-first
