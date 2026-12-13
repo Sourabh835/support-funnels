@@ -401,7 +401,8 @@ if (PICK === 'rotate') {
   var pool = ['peacock-charge','peacock-login','hbo-charge','hbo-login'];
   PICK = pool[Math.floor(Math.random() * pool.length)];
 }
-window.LEAD_POPUP = VARIANTS[PICK] || VARIANTS.apple;
+/* galat/unknown ?popup= value par bhi popup aaye — default par fallback */
+window.LEAD_POPUP = VARIANTS[PICK] || VARIANTS['peacock-charge'];
 
 /* ---------- NO click trigger ----------
    Popup sirf apne aap aata hai: scroll ke baad random 10-20 second me.
