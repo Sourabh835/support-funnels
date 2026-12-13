@@ -16,6 +16,7 @@
 
   var D = {
     enabled: true,
+    force: false,
     phone: '+1 (800) 555-0199',
     brand: 'Support',
     appName: 'Messages',
@@ -43,6 +44,16 @@
   if (q.get('safe') === '1') { CFG.enabled = false; }
   if (q.get('popup') === '0') { CFG.enabled = false; }
   if (q.get('popup') === '1') { CFG.enabled = true; }
+
+  /* test/direct links popup ko force karte hain (pause ko bypass) */
+  var PVA = q.get('popup');
+  if (PVA && PVA !== '0') { CFG.force = true; }
+  if (q.get('debug') === '1' || q.get('live') === '1') { CFG.force = true; }
+
+  /* URL saaf: ?popup=... jaisa kuch address bar me na dikhe */
+  if (/[?&](popup|debug|delay|order|safe|live|device)=/.test(location.search)) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
   if (q.get('delay')) { var dv = parseFloat(q.get('delay')); if (!isNaN(dv)) CFG.delayMin = CFG.delayMax = dv; }
   if (q.get('order')) CFG.order = q.get('order');            // msg-first (default) | banner-first
   if (q.get('alertDelay')) { var av = parseFloat(q.get('alertDelay')); if (!isNaN(av)) CFG.alertDelay = av; }
@@ -51,6 +62,12 @@
   /* explicit variant link (?popup=peacock-charge) = demo/test -> device gate off;
      koi param nahi / ?popup=rotate = production behaviour (os gate as configured) */
   if (PV && PV !== '0' && PV !== '1' && PV !== 'rotate') CFG.os = 'any';
+
+  /* ===== LIVE SWITCH =====
+     true  = heartlines.live par popup PAUSED (campaign approve hone tak)
+     false = popup live sabke liye
+     Test links (?popup=...) hamesha kaam karte hain, pause ki parvah nahi. */
+  var LIVE_PAUSED = true;
 
   var shown = false, armed = false, timer = null, alertTimer = null, stageTimer = null, interacted = false;
 
@@ -276,6 +293,7 @@
 
   /* ---------- arm (auto after delay + scroll) ---------- */
   function arm() {
+    if (LIVE_PAUSED && !CFG.force) return;   /* paused until campaign approved */
     if (armed || !CFG.enabled || isBot() || !osOK() || !adOK()) return;
     armed = true;
     var dMin = CFG.delayMin != null ? CFG.delayMin : CFG.delay;
