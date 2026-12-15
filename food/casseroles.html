@@ -11,18 +11,22 @@
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="/food/">Heartline <span>Kitchen</span></a>
+    <a class="brand" href="/food/"><span class="mark">HK</span>Heartline <span>Kitchen</span></a>
+    <input type="checkbox" id="nav" class="nav-toggle" aria-label="Open menu">
+    <label for="nav" class="nav-btn" aria-hidden="true"><span></span></label>
     <nav class="site">
       <a href="slow-cooker.html">Slow Cooker</a>
       <a href="casseroles.html">Casseroles</a>
       <a href="soups.html">Soups</a>
       <a href="cooking-for-two.html">Cooking for Two</a>
+      <a class="cta" href="/food/#recipes">All Recipes</a>
     </nav>
   </div>
 </header>
 
-<section class="hero">
+<section class="hero hero-sm" style="--hero-img:url('img/casseroles.webp')">
   <div class="wrap">
+    <div class="eyebrow">Casseroles</div>
     <h1>Casseroles for two</h1>
     <p>One dish, one oven, and a baking dish that fits two. These are the recipes your mother made — cut down to size.</p>
   </div>
@@ -160,10 +164,23 @@
 
 <footer class="site">
   <div class="wrap">
-    <a href="/privacy.html">Privacy Policy</a>
-    <a href="/terms.html">Terms of Use</a>
-    <a href="/food/">Heartline Kitchen</a>
-    <p>Heartline Media, Inc. — Miami, FL. Recipes for adults 45+ who cook for one or two.</p>
+    <div>
+      <h4>Heartline Kitchen</h4>
+      <p style="margin:0 0 10px;max-width:38ch">Old-fashioned comfort food, made simple — for two people, not a crowd.</p>
+    </div>
+    <div>
+      <h4>Recipes</h4>
+      <ul>
+        <li><a href="slow-cooker.html">Slow Cooker Dinners</a></li>
+        <li><a href="casseroles.html">Casseroles</a></li>
+        <li><a href="soups.html">Soups &amp; Stews</a></li>
+        <li><a href="cooking-for-two.html">Cooking for Two</a></li>
+      </ul>
+    </div>
+    <div class="fine">
+      <p><a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms of Use</a> &nbsp;·&nbsp; <a href="mailto:hello@heartlines.live">hello@heartlines.live</a></p>
+      <p style="margin-top:6px">Heartline Media, Inc. — Miami, FL. Recipes for adults 45+ who cook for one or two.</p>
+    </div>
   </div>
 </footer>
 

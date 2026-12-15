@@ -7,13 +7,22 @@
 <link rel="stylesheet" href="food/style.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="index.html">Heartlines Live</a>
-  <nav><a href="food/index.html">Kitchen</a><a href="dating/">Dating</a></nav>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="mark">H</span>Heartlines <span>Live</span></a>
+    <input type="checkbox" id="nav" class="nav-toggle" aria-label="Open menu">
+    <label for="nav" class="nav-btn" aria-hidden="true"><span></span></label>
+    <nav class="site">
+      <a href="/food/">Kitchen</a>
+      <a href="/dating/">Dating</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
 </header>
-<main>
+<main class="wrap"><div class="legal">
 <h1>Terms of Use</h1>
-<p class="lede">Last updated: December 2026. By using heartlines.live you agree to these terms.</p>
+<p class="lead">Last updated: December 2026. By using heartlines.live you agree to these terms.</p>
 
 <h2>What this site is</h2>
 <p>Heartlines Live publishes general-interest articles and recipes, and offers dating and information pages for adults. Content is provided for general information and enjoyment only.</p>
@@ -38,10 +47,13 @@
 
 <h2>Contact</h2>
 <p>Heartlines Live — <a href="mailto:labrlricherd7@gmail.com">labrlricherd7@gmail.com</a></p>
-</main>
-<footer>
-  <p>Heartlines Live</p>
-  <p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+</div></main>
+<footer class="site">
+  <div class="wrap">
+    <div><h4>Heartlines Live</h4><p style="margin:0">heartlines.live</p></div>
+    <div><h4>Pages</h4><ul><li><a href="/food/">Heartline Kitchen</a></li><li><a href="/dating/">Dating</a></li></ul></div>
+    <div class="fine"><p><a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms of Use</a></p></div>
+  </div>
 </footer>
 </body>
 </html>

@@ -11,67 +11,129 @@
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="/food/">Heartline <span>Kitchen</span></a>
+    <a class="brand" href="/food/"><span class="mark">HK</span>Heartline <span>Kitchen</span></a>
+    <input type="checkbox" id="nav" class="nav-toggle" aria-label="Open menu">
+    <label for="nav" class="nav-btn" aria-hidden="true"><span></span></label>
     <nav class="site">
       <a href="slow-cooker.html">Slow Cooker</a>
       <a href="casseroles.html">Casseroles</a>
       <a href="soups.html">Soups</a>
       <a href="cooking-for-two.html">Cooking for Two</a>
+      <a class="cta" href="slow-cooker.html">Start Cooking</a>
     </nav>
   </div>
 </header>
 
-<section class="hero">
+<section class="hero" style="--hero-img:url('img/hero.webp')">
   <div class="wrap">
+    <div class="eyebrow">Old-fashioned cooking · sized for two</div>
     <h1>Comfort food for two — the way it used to be made</h1>
     <p>Real recipes with plain ingredients and short instructions. Every one is scaled for two people, so nothing goes to waste and nothing takes three hours.</p>
+    <a class="btn" href="#recipes">Browse the recipes</a>
   </div>
 </section>
 
 <main class="wrap">
 
-  <div class="grid">
-    <div class="card">
-      <h3><a href="slow-cooker.html">Slow Cooker Dinners</a></h3>
-      <p>Pot roast, beef stew, chicken and gravy, pulled pork — set it in the morning, eat at six.</p>
-    </div>
-    <div class="card">
-      <h3><a href="casseroles.html">Casseroles</a></h3>
-      <p>Tuna noodle, green bean, scalloped potatoes with ham, meatloaf — one dish, one oven.</p>
-    </div>
-    <div class="card">
-      <h3><a href="soups.html">Soups &amp; Stews</a></h3>
-      <p>Chicken noodle, beef barley, potato leek, split pea — a pot that lasts two suppers.</p>
-    </div>
-    <div class="card">
-      <h3><a href="cooking-for-two.html">Cooking for Two</a></h3>
-      <p>How to shop, scale down and use leftovers — plus four meals that take under 30 minutes.</p>
+  <div class="section" id="recipes">
+    <div class="section-label">Start here</div>
+    <h2>What are you cooking tonight?</h2>
+    <p class="lead">Four collections, each built around one pot or one dish — and written for a household of two, not a crowd.</p>
+
+    <div class="cards">
+      <article class="card">
+        <a class="thumb" href="slow-cooker.html"><img src="img/slow-cooker.webp" width="800" height="600" alt="Sliced pot roast with carrots, potatoes and gravy" loading="lazy"></a>
+        <div class="body">
+          <h3><a href="slow-cooker.html">Slow Cooker Dinners</a></h3>
+          <p>Pot roast, beef stew, chicken and gravy, pulled pork — set it in the morning, eat at six.</p>
+          <a class="more" href="slow-cooker.html">See all 6 recipes &rarr;</a>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="casseroles.html"><img src="img/casseroles.webp" width="800" height="600" alt="Golden baked pasta casserole with melted cheese" loading="lazy"></a>
+        <div class="body">
+          <h3><a href="casseroles.html">Casseroles</a></h3>
+          <p>Tuna noodle, green bean, scalloped potatoes with ham, meatloaf — one dish, one oven.</p>
+          <a class="more" href="casseroles.html">See all 6 recipes &rarr;</a>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="soups.html"><img src="img/soups.webp" width="800" height="600" alt="A bowl of vegetable soup with carrots, peas and pasta" loading="lazy"></a>
+        <div class="body">
+          <h3><a href="soups.html">Soups &amp; Stews</a></h3>
+          <p>Chicken noodle, beef barley, potato leek, split pea — a pot that lasts two suppers.</p>
+          <a class="more" href="soups.html">See all 6 recipes &rarr;</a>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="cooking-for-two.html"><img src="img/cooking-for-two.webp" width="800" height="600" alt="Fried eggs with roast potatoes and greens on a white plate" loading="lazy"></a>
+        <div class="body">
+          <h3><a href="cooking-for-two.html">Cooking for Two</a></h3>
+          <p>How to shop, scale down and use leftovers — plus quick meals that take under 30 minutes.</p>
+          <a class="more" href="cooking-for-two.html">Read the guide &rarr;</a>
+        </div>
+      </article>
     </div>
   </div>
 
-  <h2>Why cooking for two is different</h2>
-  <p>Nearly every recipe in a cookbook is written for four or six. When you cook for two, you either eat the same leftovers for four days or you throw half of it away. After a while most people give up and open a can.</p>
-  <p>It doesn't have to work that way. The recipes on this site are built around one simple rule: <strong>two servings, cooked in one pan or one pot, with ingredients you can buy in small amounts.</strong> Where a recipe does make more — soup, stew, casseroles — it is meant to be eaten again the next day, and it tastes better for it.</p>
-  <p>A few things we keep in mind:</p>
-  <ul>
-    <li><strong>Small packages.</strong> One pound of ground beef, two chicken breasts, one can of tomatoes — nothing that leaves you with half a jar in the fridge.</li>
-    <li><strong>No special equipment.</strong> A 6-quart slow cooker, a 9&times;9 baking dish, a 3-quart pot and a skillet cover everything here.</li>
-    <li><strong>Plain ingredients.</strong> Salt, pepper, butter, flour, onion, garlic, canned tomatoes, stock. Nothing you have to order.</li>
-    <li><strong>Written steps that make sense.</strong> Temperature and time included, no vague "cook until done".</li>
-  </ul>
-
-  <h2>Start here</h2>
-  <div class="recipe">
-    <h3>Classic pot roast for two</h3>
-    <div class="meta">Slow cooker · 15 min prep · 8–9 hours on low</div>
-    <p>A 2-pound chuck roast is the right size for two people with leftovers. Salt it well, sear it if you have ten minutes (it's worth it), then let the slow cooker do the rest.</p>
-    <p><a href="slow-cooker.html#pot-roast">Get the full recipe &rarr;</a></p>
+  <div class="section">
+    <div class="section-label">Most cooked this week</div>
+    <h2>Reader favourites</h2>
+    <div class="rec-cards">
+      <a class="rec-card" href="slow-cooker.html#pot-roast">
+        <img src="img/slow-cooker.webp" width="640" height="480" alt="Pot roast with vegetables" loading="lazy">
+        <div><h4>Classic pot roast for two</h4><span>Slow cooker · 8–9 hours</span></div>
+      </a>
+      <a class="rec-card" href="casseroles.html#meatloaf">
+        <img src="img/meatloaf.webp" width="640" height="480" alt="Sliced meatloaf with tomato glaze" loading="lazy">
+        <div><h4>Old-fashioned meatloaf</h4><span>Oven · 55 minutes</span></div>
+      </a>
+      <a class="rec-card" href="soups.html#chicken-noodle">
+        <img src="img/veg-soup.webp" width="640" height="480" alt="Bowl of homemade soup" loading="lazy">
+        <div><h4>Chicken and noodle soup</h4><span>Stove · 40 minutes</span></div>
+      </a>
+      <a class="rec-card" href="casseroles.html#chicken-rice">
+        <img src="img/roast-chicken.webp" width="640" height="480" alt="Roast chicken with crisp golden skin" loading="lazy">
+        <div><h4>Chicken &amp; rice casserole</h4><span>Oven · 45 minutes</span></div>
+      </a>
+      <a class="rec-card" href="soups.html#pumpkin">
+        <img src="img/pumpkin-soup.webp" width="640" height="480" alt="Creamy pumpkin soup with seeds and herbs" loading="lazy">
+        <div><h4>Roasted pumpkin soup</h4><span>Stove · 35 minutes</span></div>
+      </a>
+      <a class="rec-card" href="cooking-for-two.html">
+        <img src="img/chili.webp" width="640" height="480" alt="Hearty bean and beef stew in a bowl" loading="lazy">
+        <div><h4>Small-batch chili</h4><span>One pot · 30 minutes</span></div>
+      </a>
+    </div>
   </div>
-  <div class="recipe">
-    <h3>Old-fashioned chicken and noodle soup</h3>
-    <div class="meta">Stove · 20 min prep · 40 min simmer</div>
-    <p>The one to make when someone in the house is under the weather. Two chicken thighs, carrots, celery, broth and egg noodles.</p>
-    <p><a href="soups.html#chicken-noodle">Get the full recipe &rarr;</a></p>
+
+  <div class="section">
+    <h2>Why cooking for two is different</h2>
+    <p class="lead">Nearly every recipe in a cookbook is written for four or six. When you cook for two, you either eat the same leftovers for four days or you throw half of it away. After a while most people give up and open a can.</p>
+    <p>It doesn't have to work that way. The recipes on this site are built around one simple rule: <strong>two servings, cooked in one pan or one pot, with ingredients you can buy in small amounts.</strong> Where a recipe does make more — soup, stew, casseroles — it is meant to be eaten again the next day, and it tastes better for it.</p>
+    <p>A few things we keep in mind:</p>
+    <ul>
+      <li><strong>Small packages.</strong> One pound of ground beef, two chicken breasts, one can of tomatoes — nothing that leaves you with half a jar in the fridge.</li>
+      <li><strong>No special equipment.</strong> A 6-quart slow cooker, a 9&times;9 baking dish, a 3-quart pot and a skillet cover everything here.</li>
+      <li><strong>Plain ingredients.</strong> Salt, pepper, butter, flour, onion, garlic, canned tomatoes, stock. Nothing you have to order.</li>
+      <li><strong>Written steps that make sense.</strong> Temperature and time included, no vague "cook until done".</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>Start here</h2>
+    <div class="recipe">
+      <h3>Classic pot roast for two</h3>
+      <div class="meta">Slow cooker · 15 min prep · 8–9 hours on low</div>
+      <p>A 2-pound chuck roast is the right size for two people with leftovers. Salt it well, sear it if you have ten minutes (it's worth it), then let the slow cooker do the rest.</p>
+      <p><a href="slow-cooker.html#pot-roast">Get the full recipe &rarr;</a></p>
+    </div>
+    <div class="recipe">
+      <h3>Old-fashioned chicken and noodle soup</h3>
+      <div class="meta">Stove · 20 min prep · 40 min simmer</div>
+      <p>The one to make when someone in the house is under the weather. Two chicken thighs, carrots, celery, broth and egg noodles.</p>
+      <p><a href="soups.html#chicken-noodle">Get the full recipe &rarr;</a></p>
+    </div>
   </div>
 
   <div class="note">
@@ -82,10 +144,23 @@
 
 <footer class="site">
   <div class="wrap">
-    <a href="/privacy.html">Privacy Policy</a>
-    <a href="/terms.html">Terms of Use</a>
-    <a href="/food/">Heartline Kitchen</a>
-    <p>Heartline Media, Inc. — Miami, FL. Recipes for adults 45+ who cook for one or two.<br>Questions about a recipe? Write to us at <a href="mailto:hello@heartlines.live">hello@heartlines.live</a>.</p>
+    <div>
+      <h4>Heartline Kitchen</h4>
+      <p style="margin:0 0 10px;max-width:38ch">Old-fashioned comfort food, made simple — for two people, not a crowd.</p>
+    </div>
+    <div>
+      <h4>Recipes</h4>
+      <ul>
+        <li><a href="slow-cooker.html">Slow Cooker Dinners</a></li>
+        <li><a href="casseroles.html">Casseroles</a></li>
+        <li><a href="soups.html">Soups &amp; Stews</a></li>
+        <li><a href="cooking-for-two.html">Cooking for Two</a></li>
+      </ul>
+    </div>
+    <div class="fine">
+      <p><a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms of Use</a> &nbsp;·&nbsp; <a href="mailto:hello@heartlines.live">hello@heartlines.live</a></p>
+      <p style="margin-top:6px">Heartline Media, Inc. — Miami, FL. Recipes for adults 45+ who cook for one or two.</p>
+    </div>
   </div>
 </footer>
 
