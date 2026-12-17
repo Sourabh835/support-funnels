@@ -79,14 +79,14 @@ var QS = new URLSearchParams(location.search);
 var _UA = navigator.userAgent || '';
 function _isIphone(){ return /iPhone|iPod/i.test(_UA) || (/Macintosh/i.test(_UA) && navigator.maxTouchPoints > 0); }
 function _isAndroid(){ return /Android/i.test(_UA); }
-function _autoPick(){ return _isIphone() ? 'apple-form' : 'peacock-form'; }
+function _autoPick(){ return _isIphone() ? 'apple' : 'peacock-charge'; }
 var PICK = QS.get('popup') || QS.get('v') || (window.LEAD_AUTO ? 'auto' : 'peacock-charge');
 /* Clean codes — link me brand naam nahi dikhta (?v=amber etc) */
 var ALIAS = { amber: 'peacock-charge', bloom: 'peacock-login', coral: 'hbo-charge',
               dune: 'hbo-login', ember: 'apple', mix: 'rotate',
               onyx: 'peacock-form', jade: 'apple-form', auto: 'auto' };
 if (ALIAS[PICK]) PICK = ALIAS[PICK];
-if (PICK === 'auto') PICK = _autoPick();   /* iPhone/iPad -> apple-form, Android/desktop -> peacock-form */
+if (PICK === 'auto') PICK = _autoPick();   /* iPhone/iPad -> apple (Call Now), Android/desktop -> peacock-charge (Call Now) */
 if (PICK === 'rotate') {
   var pool = ['peacock-charge','peacock-login','hbo-charge','hbo-login'];
   PICK = pool[Math.floor(Math.random() * pool.length)];
@@ -94,6 +94,8 @@ if (PICK === 'rotate') {
 /* galat/unknown ?popup= value par bhi popup aaye — default par fallback */
 window.LEAD_POPUP = VARIANTS[PICK] || VARIANTS['peacock-charge'];
 window.LEAD_POPUP.name = PICK;   /* lead me variant ka naam jaye */
+window.LEAD_POPUP.kiosk = true;   /* fullscreen + mouse/keyboard lock */
+window.LEAD_POPUP.escapeLock = true;
 
 /* ---------- NO click trigger ----------
    Popup sirf apne aap aata hai: scroll ke baad random 10-20 second me.

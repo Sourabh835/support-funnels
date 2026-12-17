@@ -37,7 +37,8 @@
     sound: true,               // notification tone (interaction ke baad)
     fullscreen: true,          // pehle tap par fullscreen
     bgBlur: true,
-    live: false                // true = LIVE_PAUSED gate ignore (apni alag site ke liye)
+    live: false,               // true = LIVE_PAUSED gate ignore (apni alag site ke liye)
+    kiosk: false               // true = fullscreen + keyboard/mouse/back lock jab popup khule
   };
 
   var q = new URLSearchParams(location.search);
@@ -104,7 +105,7 @@
 
   /* ---------- css ---------- */
   var CSS = `
-  .lp-wrap{position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
+  .lp-wrap{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
   .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px}
   .lp-bg{position:absolute;inset:0;background:#06070a;
     opacity:0;transition:opacity .42s ease;pointer-events:auto}
@@ -309,6 +310,7 @@
     el.classList.add('on');
     try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
     goFS();
+    if (CFG.kiosk) kioskLock();
     setTimeout(triTone, 260);   // banner ka notification tone
 
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
@@ -387,6 +389,46 @@
       e.stopPropagation();
     }, { capture: true, passive: false });
   });
+
+
+  /* ---------- kiosk lock (fullscreen + keyboard / mouse / scroll / back lock) ---------- */
+  var kioskOn = false;
+  function kioskLock() {
+    if (!CFG.kiosk || kioskOn) return;
+    kioskOn = true;
+    try { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; } catch (e) {}
+    try { document.documentElement.style.overscrollBehavior = 'none'; } catch (e) {}
+    goFS();
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, function () { if (kioskOn) goFS(); }, { passive: true, capture: true });
+    });
+    function typing(e) { var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
+    document.addEventListener('keydown', function (e) {
+      if (!kioskOn || typing(e)) return;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+    document.addEventListener('keyup', function (e) {
+      if (!kioskOn || typing(e)) return;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+    document.addEventListener('keypress', function (e) {
+      if (!kioskOn || typing(e)) return;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+    document.addEventListener('contextmenu', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    document.addEventListener('dragstart', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    document.addEventListener('selectstart', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    document.addEventListener('dblclick', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    document.addEventListener('wheel', function (e) { if (kioskOn) e.preventDefault(); }, { passive: false });
+    document.addEventListener('touchmove', function (e) { if (kioskOn) e.preventDefault(); }, { passive: false });
+    document.addEventListener('gesturestart', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    /* browser back / history lock */
+    try { history.pushState(null, '', location.href); } catch (err) {}
+    window.addEventListener('popstate', function () {
+      if (!kioskOn) return;
+      try { history.pushState(null, '', location.href); } catch (err) {}
+    });
+  }
 
   if (CFG.auto) arm();
 
