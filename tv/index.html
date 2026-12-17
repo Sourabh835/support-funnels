@@ -9,6 +9,9 @@
 <meta property="og:title" content="ScreenPulse — What to Watch on Peacock, Hulu, HBO Max, Netflix &amp; Apple TV+">
 <meta property="og:description" content="Monthly streaming guides: the top-performing movies and shows on Peacock, Hulu, HBO Max, Netflix and Apple TV+, and how to watch them on any device.">
 <meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -29,63 +32,119 @@
 
 <section class="hero" style="--hero-img:url('img/hero.jpg')">
   <div class="wrap">
-    <div class="eyebrow">Monthly streaming guide &middot; December 2026</div>
-    <h1>What to watch tonight, without the ten-minute scroll.</h1>
+    <div class="eyebrow"><i></i>Monthly streaming guide &middot; December 2026</div>
+    <h1>What to watch tonight, <em>without the ten-minute scroll.</em></h1>
     <p>Five services. Five short, honest lists. Updated every month &mdash; and written for the device you already own.</p>
-    <p style="margin-top:22px"><a class="btn" href="#guides">See this month&rsquo;s guides</a></p>
+    <div class="hero-actions">
+      <a class="btn" href="#guides">See this month&rsquo;s guides</a>
+      <a class="btn-ghost" href="#how">How we pick</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>5</strong><span>Services covered</span></div>
+      <div><strong>25</strong><span>Picks this month</span></div>
+      <div><strong>Dec</strong><span>Freshly updated</span></div>
+    </div>
   </div>
 </section>
 
-<main class="wrap" id="guides">
+<div class="strip">
+  <div class="wrap">
+    <span class="lbl">Jump to</span>
+    <a class="plink" href="peacock.html"><i style="background:#111;border:1px solid rgba(255,255,255,.28)">P</i>Peacock</a>
+    <a class="plink" href="hulu.html"><i style="background:#1ce783;color:#04120a">h</i>Hulu</a>
+    <a class="plink" href="hbo.html"><i style="background:#0026ff">M</i>HBO Max</a>
+    <a class="plink" href="netflix.html"><i style="background:#e50914">N</i>Netflix</a>
+    <a class="plink" href="apple-tv.html"><i style="background:#f5f5f7;color:#111">A</i>Apple TV+</a>
+  </div>
+</div>
 
-<section class="section">
-  <div class="section-label">What to watch</div>
-  <h2>This month&rsquo;s guides</h2>
-  <p class="lead">One short guide per service, refreshed every month: the shows and films our readers are actually finishing &mdash; and the small print that matters when the bill arrives.</p>
+<main class="wrap">
+
+<section class="section" id="pick">
+  <div class="section-head">
+    <div><div class="section-label">Editor&rsquo;s pick</div><h2>Open this one first</h2></div>
+    <p class="lead" style="max-width:34ch;margin:0">The guide we would send a friend tonight &mdash; biggest shows, widest film shelf, least small print.</p>
+  </div>
+  <a class="spot" href="peacock.html">
+    <div class="pic"><img src="img/peacock.jpg" alt="Peacock guide" loading="lazy"><span class="tag">Peacock &middot; December</span></div>
+    <div class="txt">
+      <div class="k">Editor&rsquo;s pick</div>
+      <h3>Top Performing Movies &amp; Shows on Peacock</h3>
+      <p>The Traitors, The Wild Robot, and the comfort show nobody can stop rewatching &mdash; plus why a renewal can look different from the plan price.</p>
+      <span class="go">Read the guide &rarr;</span>
+    </div>
+  </a>
+</section>
+
+<section class="section" id="guides">
+  <div class="section-head">
+    <div><div class="section-label">What to watch</div><h2>This month&rsquo;s guides</h2></div>
+    <p class="lead" style="max-width:36ch;margin:0">One short guide per service, refreshed every month. No spoilers in the first paragraph.</p>
+  </div>
   <div class="cards">
-    <a class="card" href="peacock.html">
-      <div class="thumb"><img src="img/peacock.jpg" alt="Peacock guide" loading="lazy"><span class="badge">Peacock</span></div>
-      <div class="body"><h3>Top Performing Movies &amp; Shows on Peacock</h3><p>The Traitors, The Wild Robot, and the one show everyone is talking about in the group chat.</p><span class="more">Read the guide &rarr;</span></div>
+    <a class="card" href="peacock.html" style="--pc:#ffb648">
+      <div class="thumb"><img src="img/peacock.jpg" alt="Peacock guide" loading="lazy"><span class="badge"><i></i>Peacock</span></div>
+      <div class="body"><h3>Top Performing Movies &amp; Shows on Peacock</h3><p>The Traitors, The Wild Robot, and the one show everyone is talking about in the group chat.</p><span class="more">Read the guide</span></div>
     </a>
-    <a class="card" href="hulu.html">
-      <div class="thumb"><img src="img/hulu.jpg" alt="Hulu guide" loading="lazy"><span class="badge">Hulu</span></div>
-      <div class="body"><h3>Top Performing Movies &amp; Shows on Hulu</h3><p>The Bear, Sh&#333;gun and a film shelf that rotates faster than you think.</p><span class="more">Read the guide &rarr;</span></div>
+    <a class="card" href="hulu.html" style="--pc:#1ce783">
+      <div class="thumb"><img src="img/hulu.jpg" alt="Hulu guide" loading="lazy"><span class="badge"><i></i>Hulu</span></div>
+      <div class="body"><h3>Top Performing Movies &amp; Shows on Hulu</h3><p>The Bear, Sh&#333;gun and a film shelf that rotates faster than you think.</p><span class="more">Read the guide</span></div>
     </a>
-    <a class="card" href="hbo.html">
-      <div class="thumb"><img src="img/hbo.jpg" alt="HBO Max guide" loading="lazy"><span class="badge">HBO Max</span></div>
-      <div class="body"><h3>Top Performing Movies &amp; Shows on HBO Max</h3><p>The Last of Us, The Penguin, and the films worth rewatching properly.</p><span class="more">Read the guide &rarr;</span></div>
+    <a class="card" href="hbo.html" style="--pc:#7b6cff">
+      <div class="thumb"><img src="img/hbo.jpg" alt="HBO Max guide" loading="lazy"><span class="badge"><i></i>HBO Max</span></div>
+      <div class="body"><h3>Top Performing Movies &amp; Shows on HBO Max</h3><p>The Last of Us, The Penguin, and the films worth rewatching properly.</p><span class="more">Read the guide</span></div>
     </a>
-    <a class="card" href="netflix.html">
-      <div class="thumb"><img src="img/netflix.jpg" alt="Netflix guide" loading="lazy"><span class="badge">Netflix</span></div>
-      <div class="body"><h3>Top Performing Movies &amp; Shows on Netflix</h3><p>The finale everyone is discussing, and the four-episode drama to start tonight.</p><span class="more">Read the guide &rarr;</span></div>
+    <a class="card" href="netflix.html" style="--pc:#ff4a4a">
+      <div class="thumb"><img src="img/netflix.jpg" alt="Netflix guide" loading="lazy"><span class="badge"><i></i>Netflix</span></div>
+      <div class="body"><h3>Top Performing Movies &amp; Shows on Netflix</h3><p>The finale everyone is discussing, and the four-episode drama to start tonight.</p><span class="more">Read the guide</span></div>
     </a>
-    <a class="card" href="apple-tv.html">
-      <div class="thumb"><img src="img/appletv.jpg" alt="Apple TV+ guide" loading="lazy"><span class="badge">Apple TV+</span></div>
-      <div class="body"><h3>Top Performing Shows &amp; Movies on Apple TV+</h3><p>Severance, Slow Horses and the highest hit-rate shelf in streaming.</p><span class="more">Read the guide &rarr;</span></div>
+    <a class="card" href="apple-tv.html" style="--pc:#e8ecf7">
+      <div class="thumb"><img src="img/appletv.jpg" alt="Apple TV+ guide" loading="lazy"><span class="badge"><i></i>Apple TV+</span></div>
+      <div class="body"><h3>Top Performing Shows &amp; Movies on Apple TV+</h3><p>Severance, Slow Horses and the highest hit-rate shelf in streaming.</p><span class="more">Read the guide</span></div>
     </a>
   </div>
 </section>
 
-<section class="section">
-  <div class="section-label">Pick a service</div>
-  <h2>Browse by platform</h2>
-  <div class="plats">
-    <a class="plat" href="peacock.html"><i style="background:#000;border:1px solid rgba(255,255,255,.25)">P</i><span>Peacock<small>Shows, films &amp; live sports</small></span></a>
-    <a class="plat" href="hulu.html"><i style="background:#1ce783;color:#04120a">h</i><span>Hulu<small>FX originals &amp; next-day TV</small></span></a>
-    <a class="plat" href="hbo.html"><i style="background:#0026ff">M</i><span>HBO Max<small>Prestige drama &amp; films</small></span></a>
-    <a class="plat" href="netflix.html"><i style="background:#e50914">N</i><span>Netflix<small>Originals &amp; global hits</small></span></a>
-    <a class="plat" href="apple-tv.html"><i style="background:#f5f5f7;color:#111">A</i><span>Apple TV+<small>Originals, no back catalogue</small></span></a>
+<section class="section" id="how">
+  <div class="section-head">
+    <div><div class="section-label">How we work</div><h2>Small guides, written by people who watch the stuff</h2></div>
+  </div>
+  <div class="feat">
+    <div class="fitem">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div>
+      <h3>Checked every month</h3>
+      <p>Each list is rewritten against what the service is actually carrying this month &mdash; not copied from a press release.</p>
+    </div>
+    <div class="fitem">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.2 1 5.8L12 16.5 6.8 19.2l1-5.8L3.5 9.2l5.9-.8z"/></svg></div>
+      <h3>Five picks, not fifty</h3>
+      <p>A short list you can finish deciding over. If a title is not worth the evening, it does not make the page.</p>
+    </div>
+    <div class="fitem">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+      <h3>Written for your device</h3>
+      <p>Every guide explains how the service behaves on phones, smart TVs and sticks &mdash; including the billing small print.</p>
+    </div>
   </div>
 </section>
 
 <section class="section" id="about">
-  <div class="section-label">How we do this</div>
-  <h2>Small guides, written by people who watch the stuff</h2>
-  <p class="lead">We do not publish a hundred posts a day. Each guide is a short list of titles we think are worth your evening, checked against the service&rsquo;s current catalogue and rewritten each month. No spoilers in the first paragraph. No fake trailers.</p>
-  <p class="lead" id="contact">Spot a mistake or a title that has left the service? <a href="mailto:hello@heartlines.live">hello@heartlines.live</a> &mdash; we fix it in the next monthly pass.</p>
+  <div class="band">
+    <div class="pic"><img src="img/editorial.jpg" alt="Watching a film at the cinema" loading="lazy"></div>
+    <div class="txt">
+      <div class="section-label">About ScreenPulse</div>
+      <h2>We are not affiliated with any streaming service.</h2>
+      <p>We do not publish a hundred posts a day. Each guide is a short list of titles worth your evening, checked against the service&rsquo;s current catalogue and rewritten each month. No fake trailers, no invented ratings.</p>
+      <p id="contact">Spot a mistake or a title that has left the service? <a href="mailto:hello@heartlines.live">hello@heartlines.live</a> &mdash; we fix it in the next monthly pass.</p>
+      <div class="sign">The ScreenPulse editors</div>
+    </div>
+  </div>
 </section>
 
 <section class="section">
+  <div class="section-head">
+    <div><div class="section-label">Questions</div><h2>Good to know</h2></div>
+  </div>
   <div class="faq">
     <details><summary>Why only five services?</summary><p>Because those five cover most of what people in the US actually scroll past every night. We would rather do five guides properly than twenty badly.</p></details>
     <details><summary>Are the picks paid placements?</summary><p>No. Services do not pay to appear, and we do not take affiliate fees on the titles. The site is supported by advertising.</p></details>
