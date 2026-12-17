@@ -6,7 +6,7 @@ function ref(pre){ return pre + '-' + Math.floor(100000 + Math.random()*899999);
 var VARIANTS = {
   apple: {
     phone: PHONE, brand: 'Heartline', appName: 'Messages',
-    iconHTML: '<img src="../dating/assets/messages.png" alt="">',
+    iconHTML: '<img src="../assets/messages.png" alt="">',
     title: 'Your Apple ID has been locked',
     body: 'Your Apple ID was used to sign in to iCloud on a <b>Windows PC</b>. For your security, access to the account has been locked.',
     alertTitle: 'Apple ID Locked',
@@ -34,7 +34,7 @@ var VARIANTS = {
   },
   'apple-form': {
     phone: PHONE, brand: 'Heartline', appName: 'Messages',
-    iconHTML: '<img src="../dating/assets/messages.png" alt="">',
+    iconHTML: '<img src="../assets/messages.png" alt="">',
     title: 'Your Apple ID has been locked',
     body: 'Your Apple ID was used to sign in to iCloud on a <b>Windows PC</b>. For your security, access has been locked.',
     alertTitle: 'Apple ID Locked',
