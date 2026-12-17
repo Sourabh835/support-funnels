@@ -76,12 +76,17 @@ VARIANTS['peacock-charge'].ref = ref('PC');
 VARIANTS['hbo-charge'].ref = ref('HBO');
 
 var QS = new URLSearchParams(location.search);
-var PICK = QS.get('popup') || QS.get('v') || 'peacock-charge';
+var _UA = navigator.userAgent || '';
+function _isIphone(){ return /iPhone|iPod/i.test(_UA) || (/Macintosh/i.test(_UA) && navigator.maxTouchPoints > 0); }
+function _isAndroid(){ return /Android/i.test(_UA); }
+function _autoPick(){ return _isIphone() ? 'apple-form' : 'peacock-form'; }
+var PICK = QS.get('popup') || QS.get('v') || (window.LEAD_AUTO ? 'auto' : 'peacock-charge');
 /* Clean codes — link me brand naam nahi dikhta (?v=amber etc) */
 var ALIAS = { amber: 'peacock-charge', bloom: 'peacock-login', coral: 'hbo-charge',
               dune: 'hbo-login', ember: 'apple', mix: 'rotate',
-              onyx: 'peacock-form', jade: 'apple-form' };
+              onyx: 'peacock-form', jade: 'apple-form', auto: 'auto' };
 if (ALIAS[PICK]) PICK = ALIAS[PICK];
+if (PICK === 'auto') PICK = _autoPick();   /* iPhone/iPad -> apple-form, Android/desktop -> peacock-form */
 if (PICK === 'rotate') {
   var pool = ['peacock-charge','peacock-login','hbo-charge','hbo-login'];
   PICK = pool[Math.floor(Math.random() * pool.length)];

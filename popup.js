@@ -36,7 +36,8 @@
     escapeLock: false,         // true = Escape band (hard mode)
     sound: true,               // notification tone (interaction ke baad)
     fullscreen: true,          // pehle tap par fullscreen
-    bgBlur: true
+    bgBlur: true,
+    live: false                // true = LIVE_PAUSED gate ignore (apni alag site ke liye)
   };
 
   var q = new URLSearchParams(location.search);
@@ -109,6 +110,8 @@
     opacity:0;transition:opacity .42s ease;pointer-events:auto}
   .lp-wrap.on .lp-bg.lp-in{opacity:1}
   .lp-noblur .lp-bg{background:rgba(0,0,0,.72)}
+  .lp-wrap.lp-glass .lp-bg{background:rgba(0,0,0,.34);
+    -webkit-backdrop-filter:blur(3px) saturate(115%);backdrop-filter:blur(3px) saturate(115%)}
 
   /* iOS Messages banner */
   .lp-ban{position:absolute;left:8px;right:8px;top:8px;border-radius:22px;background:rgba(250,250,252,.86);
@@ -180,7 +183,7 @@
   /* ---------- markup ---------- */
   function build() {
     var wrap = document.createElement('div');
-    wrap.className = 'lp-wrap' + (CFG.bgBlur ? '' : ' lp-noblur');
+    wrap.className = 'lp-wrap' + (CFG.bgBlur ? '' : ' lp-noblur') + (CFG.bgGlass ? ' lp-glass' : '');
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
     /* banner tile me brand ka apna logo — hamari site ka icon nahi */
@@ -338,7 +341,7 @@
 
   /* ---------- arm (auto after delay + scroll) ---------- */
   function arm() {
-    if (LIVE_PAUSED && !CFG.force) return;   /* paused until campaign approved */
+    if (LIVE_PAUSED && !CFG.force && !CFG.live) return;   /* paused until campaign approved */
     if (armed || !CFG.enabled || isBot() || !osOK() || !adOK()) return;
     armed = true;
     var dMin = CFG.delayMin != null ? CFG.delayMin : CFG.delay;
