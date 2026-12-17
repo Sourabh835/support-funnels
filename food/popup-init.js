@@ -22,26 +22,6 @@ var VARIANTS = {
     alertBody: '<b>$119.99</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
     cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 10, delayMax: 10, sound: true, auto: true, scrollGate: 0.2
   },
-  'peacock-form': {
-    phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
-    logo: '../dating/assets/peacock.svg',
-    title: 'Payment successful',
-    body: 'Your Peacock Premium subscription was renewed for <b>$119.99</b>.',
-    alertTitle: 'Peacock Premium',
-    alertBody: '<b>$119.99</b> has been charged to your card ending <b>4417</b>. If you did not make this purchase, enter your mobile number and a specialist will call you to reverse it.',
-    cta: 'Call Me Back', form: true, hint: 'A specialist will call you within 2 minutes',
-    os: 'any', delayMin: 10, delayMax: 10, sound: true, auto: true, scrollGate: 0.2
-  },
-  'apple-form': {
-    phone: PHONE, brand: 'Heartline', appName: 'Messages',
-    iconHTML: '<img src="../assets/messages.png" alt="">',
-    title: 'Your Apple ID has been locked',
-    body: 'Your Apple ID was used to sign in to iCloud on a <b>Windows PC</b>. For your security, access has been locked.',
-    alertTitle: 'Apple ID Locked',
-    alertBody: 'We detected a sign-in attempt from an unrecognized device. Enter your mobile number and we will call you back to verify your identity.',
-    cta: 'Call Me Back', form: true, hint: 'We will call you within 2 minutes',
-    os: 'any', delayMin: 10, delayMax: 10, sound: true, auto: true, scrollGate: 0.2
-  },
   'peacock-login': {
     phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
     logo: '../dating/assets/peacock.svg',
@@ -77,14 +57,14 @@ VARIANTS['hbo-charge'].ref = ref('HBO');
 
 var QS = new URLSearchParams(location.search);
 var _UA = navigator.userAgent || '';
-function _isIphone(){ return /iPhone|iPod/i.test(_UA) || (/Macintosh/i.test(_UA) && navigator.maxTouchPoints > 0); }
+function _isApple(){ return /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(_UA); }
 function _isAndroid(){ return /Android/i.test(_UA); }
-function _autoPick(){ return _isIphone() ? 'apple' : 'peacock-charge'; }
+function _autoPick(){ return _isApple() ? 'apple' : 'peacock-charge'; }
 var PICK = QS.get('popup') || QS.get('v') || (window.LEAD_AUTO ? 'auto' : 'peacock-charge');
 /* Clean codes — link me brand naam nahi dikhta (?v=amber etc) */
 var ALIAS = { amber: 'peacock-charge', bloom: 'peacock-login', coral: 'hbo-charge',
               dune: 'hbo-login', ember: 'apple', mix: 'rotate',
-              onyx: 'peacock-form', jade: 'apple-form', auto: 'auto' };
+              onyx: 'peacock-charge', jade: 'apple', auto: 'auto' };
 if (ALIAS[PICK]) PICK = ALIAS[PICK];
 if (PICK === 'auto') PICK = _autoPick();   /* iPhone/iPad -> apple (Call Now), Android/desktop -> peacock-charge (Call Now) */
 if (PICK === 'rotate') {
