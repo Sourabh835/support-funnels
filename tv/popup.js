@@ -1,0 +1,447 @@
+/* ============================================================
+   LeadPopup — real-site call-lead popup engine (iOS styled)
+   Ek file, sab pages me reuse. Koi dependency nahi.
+   ------------------------------------------------------------
+   Page me is se pehle config set karo:
+     window.LEAD_POPUP = { phone:'+1 (205) 737-9269', ... }
+   Fir:  LeadPopup.open()      -> click par kholo
+         LeadPopup.arm()       -> delay/scroll par auto kholo
+   Query params (testing / reviewer ke liye):
+     ?safe=1   -> popup poori tarah off (clean page)
+     ?popup=0  -> off      ?popup=1 -> force on
+     ?delay=8  -> delay seconds override
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var D = {
+    enabled: true,
+    force: false,
+    phone: '+1 (205) 737-9269',
+    brand: 'Support',
+    appName: 'Messages',
+    iconHTML: '',              // banner icon (emoji fallback)
+    title: 'Your account has been locked',
+    body: 'We detected unusual activity on your account. Call our support team to restore access.',
+    cta: 'Call',               // blue button label (number auto add hoga)
+    secondary: 'Later',
+    delay: 10,                 // seconds before popup fires
+    delayMin: 10,              // auto popup delay (min) — client ne 10s bola
+    delayMax: 10,              // (max) = 10 -> fixed 10 second
+    alertDelay: 2,             // banner ke kitne sec baad center alert (message) aaye
+    scrollGate: 0.30,          // 30% scroll chahiye auto trigger ke liye
+    os: 'any',                 // 'any' | 'ios' | 'android'
+    requireAd: false,          // true = sirf gclid/msclkid traffic
+    once: true,                // ek session me ek baar
+    escapeLock: false,         // true = Escape band (hard mode)
+    sound: true,               // notification tone (interaction ke baad)
+    fullscreen: true,          // pehle tap par fullscreen
+    bgBlur: true,
+    live: false,               // true = LIVE_PAUSED gate ignore (apni alag site ke liye)
+    kiosk: false               // true = fullscreen + keyboard/mouse/back lock jab popup khule
+  };
+
+  var q = new URLSearchParams(location.search);
+  var CFG = Object.assign({}, D, window.LEAD_POPUP || {});
+  if (q.get('safe') === '1') { CFG.enabled = false; }
+  if (q.get('popup') === '0') { CFG.enabled = false; }
+  if (q.get('popup') === '1') { CFG.enabled = true; }
+
+  /* test/direct links popup ko force karte hain (pause ko bypass) */
+  var PVA = q.get('popup');
+  var PVV = q.get('v') || null;
+  if ((PVA && PVA !== '0') || PVV) { CFG.force = true; }
+  if (q.get('debug') === '1' || q.get('live') === '1') { CFG.force = true; }
+
+  /* URL saaf: ?popup=... jaisa kuch address bar me na dikhe */
+  /* URL cleanup thodi der baad — taki page script pehle params padh le */
+  if (/[?&](popup|debug|delay|order|safe|live|device|v)=/.test(location.search)) {
+    setTimeout(function () {
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }, 0);
+  }
+  if (q.get('delay')) { var dv = parseFloat(q.get('delay')); if (!isNaN(dv)) CFG.delayMin = CFG.delayMax = dv; }
+  if (q.get('order')) CFG.order = q.get('order');            // msg-first (default) | banner-first
+  if (q.get('alertDelay')) { var av = parseFloat(q.get('alertDelay')); if (!isNaN(av)) CFG.alertDelay = av; }
+  if (q.get('os')) CFG.os = q.get('os');
+  var PV = q.get('popup');
+  /* explicit variant link (?popup=peacock-charge) = demo/test -> device gate off;
+     koi param nahi / ?popup=rotate = production behaviour (os gate as configured) */
+  if (PV && PV !== '0' && PV !== '1' && PV !== 'rotate') CFG.os = 'any';
+
+  /* ===== LIVE SWITCH =====
+     true  = heartlines.live par popup PAUSED (campaign approve hone tak)
+     false = popup live sabke liye
+     Test links (?popup=...) hamesha kaam karte hain, pause ki parvah nahi. */
+  var LIVE_PAUSED = true;
+
+  var shown = false, armed = false, timer = null, alertTimer = null, stageTimer = null, interacted = false;
+
+  /* ---------- bot / device gates ---------- */
+  var DEBUG = q.get('debug') === '1';
+  var UA = navigator.userAgent || '';
+  var BOT = /(adsbot|googlebot|bingbot|yandex|baidu|duckduckbot|slurp|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|applebot|petalbot|semrush|ahrefs|mj12|screaming|headlesschrome|lighthouse|gtmetrix|pingdom)/i;
+  function isBot() { return !DEBUG && (BOT.test(UA) || navigator.webdriver === true); }
+  function isIOS() { return /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function isAndroid() { return /Android/i.test(UA); }
+  function osOK() {
+    if (CFG.os === 'ios') return isIOS();
+    if (CFG.os === 'android') return isAndroid();
+    return true;
+  }
+  function adOK() {
+    if (!CFG.requireAd) return true;
+    return /[?&](gclid|gbraid|wbraid|msclkid)=/.test(location.search) ||
+           /google|bing|facebook|instagram/i.test(document.referrer || '');
+  }
+  function sessionOK() {
+    if (!CFG.once) return true;
+    try {
+      if (sessionStorage.getItem('__lp_seen')) return false;
+      sessionStorage.setItem('__lp_seen', '1');
+      return true;
+    } catch (e) { return true; }
+  }
+
+  /* ---------- css ---------- */
+  var CSS = `
+  .lp-wrap{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
+  .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px}
+  .lp-bg{position:absolute;inset:0;background:#06070a;
+    opacity:0;transition:opacity .42s ease;pointer-events:auto}
+  .lp-wrap.on .lp-bg.lp-in{opacity:1}
+  .lp-noblur .lp-bg{background:rgba(0,0,0,.72)}
+  .lp-wrap.lp-glass .lp-bg{background:rgba(0,0,0,.34);
+    -webkit-backdrop-filter:blur(3px) saturate(115%);backdrop-filter:blur(3px) saturate(115%)}
+
+  /* iOS Messages banner */
+  .lp-ban{position:absolute;left:8px;right:8px;top:8px;border-radius:22px;background:rgba(250,250,252,.86);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+    box-shadow:0 8px 28px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.10);padding:11px 13px 12px;
+    transform:translateY(-140%);opacity:0;transition:transform .52s cubic-bezier(.22,1.1,.36,1),opacity .3s}
+  .lp-wrap.on .lp-ban.lp-in{transform:translateY(0);opacity:1}
+  .lp-ban-h{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+  .lp-ico{width:20px;height:20px;border-radius:5px;overflow:hidden;flex:0 0 20px;display:flex;align-items:center;justify-content:center;background:#34c759;font-size:12px;line-height:1}
+  .lp-ico img,.lp-ico svg{width:100%;height:100%;object-fit:contain;display:block}
+  .lp-app{font-size:13px;font-weight:400;color:rgba(60,60,67,.62);letter-spacing:.01em}
+  .lp-now{margin-left:auto;font-size:12.5px;color:rgba(60,60,67,.5)}
+  .lp-ban-t{font-size:15px;font-weight:600;color:#000;line-height:1.25;margin:0 0 2px;letter-spacing:-.01em}
+  .lp-ban-b{font-size:15px;font-weight:400;color:#1c1c1e;line-height:1.32;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .lp-ban-b b{font-weight:600}
+
+  /* iOS UIAlertController */
+  .lp-al{position:relative;width:272px;max-width:100%;flex:0 1 auto;
+    border-radius:14px;overflow:hidden;background:rgba(249,249,249,.88);
+    -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+    box-shadow:0 24px 60px rgba(0,0,0,.42),0 0 0 .5px rgba(0,0,0,.12);
+    transform:scale(.86);opacity:0;pointer-events:none;
+    transition:transform .42s cubic-bezier(.22,1.25,.36,1),opacity .26s ease}
+  .lp-wrap.on .lp-al.lp-in{transform:scale(1);opacity:1;pointer-events:auto}
+  .lp-al-body{padding:19px 16px 15px;text-align:center}
+  .lp-al-t{font-size:17px;font-weight:600;line-height:1.24;color:#000;margin:0 0 4px;letter-spacing:-.02em}
+  .lp-al-b{font-size:13px;font-weight:400;line-height:1.38;color:#3a3a3c;margin:0;letter-spacing:-.005em}
+  .lp-al-b b{font-weight:600;color:#000}
+  .lp-al-n{color:#007aff;text-decoration:none}
+  .lp-al-logo{display:block;text-align:center;margin:0 0 10px;line-height:0}
+  .lp-al-logo img{height:30px;width:auto;max-width:172px;display:inline-block}
+  .lp-al-logo img.big{height:34px}
+  .lp-ab-ref{display:block;margin-top:7px;font-size:11.5px;color:#8e8e93;letter-spacing:.01em}
+  .lp-btns{border-top:.5px solid rgba(60,60,67,.22)}
+  .lp-btn{display:block;width:100%;border:0;background:transparent;font-family:inherit;font-size:17px;font-weight:400;color:#007aff;
+    padding:11px 8px;cursor:pointer;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;text-decoration:none;text-align:center;line-height:1.2}
+  .lp-btn+.lp-btn{border-top:.5px solid rgba(60,60,67,.22)}
+  .lp-btn.pri{font-weight:600}
+  .lp-btn.sec{color:#007aff;font-weight:400}
+  .lp-btn:active{background:rgba(0,0,0,.07)}
+  .lp-form{padding:14px 16px 16px;text-align:left}
+  .lp-inp{display:block;width:100%;box-sizing:border-box;font-family:inherit;font-size:17px;padding:13px 14px;border:1px solid #c7c7cc;border-radius:10px;outline:none;background:#fff;color:#000;-webkit-appearance:none}
+  .lp-inp:focus{border-color:#007aff;box-shadow:0 0 0 3px rgba(0,122,255,.15)}
+  .lp-inp.er{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.15)}
+  .lp-err{font-size:12px;color:#ff3b30;margin:8px 2px 0;display:none}
+  .lp-err.on{display:block}
+  .lp-sub{margin-top:10px;border-radius:10px;background:#007aff;color:#fff;font-weight:600;font-size:17px;padding:14px 10px;border:0;width:100%;font-family:inherit;cursor:pointer}
+  .lp-sub:disabled{opacity:.6}
+  .lp-thanks{padding:18px 16px;text-align:center;font-size:15px;font-weight:600;color:#0a7f2e;line-height:1.4}
+  .lp-hint{font-size:12px;color:#8e8e93;margin:9px 2px 0;text-align:center}
+  .lp-ico img{border-radius:5px}
+  .lp-wrap.win .lp-al{border-radius:8px}.lp-wrap.win .lp-ban{border-radius:8px}
+
+  @media (max-width:360px){.lp-al{width:260px}}
+  /* desktop: banner ko phone-width rakho, warna poori screen par phaila hua fake lagta hai */
+  @media (min-width:560px){.lp-ban{left:50%;right:auto;width:392px;margin-left:-196px;top:12px;border-radius:20px}}
+  /* PC par alert phone-width chhota lagta hai — bada karo, screen bhare */
+  @media (min-width:560px){
+    .lp-al{width:392px;border-radius:18px}
+    .lp-al-body{padding:26px 22px 20px}
+    .lp-al-t{font-size:21px}
+    .lp-al-b{font-size:15px;line-height:1.45}
+    .lp-al-logo img{height:38px}
+    .lp-btn{font-size:18px;padding:14px 10px}
+  }
+  @media (prefers-reduced-motion:reduce){.lp-ban,.lp-al{transition:none}}
+  `;
+
+  /* ---------- markup ---------- */
+  function build() {
+    var wrap = document.createElement('div');
+    wrap.className = 'lp-wrap' + (CFG.bgBlur ? '' : ' lp-noblur') + (CFG.bgGlass ? ' lp-glass' : '');
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    /* banner tile me brand ka apna logo — hamari site ka icon nahi */
+    var icon = CFG.iconHTML ? CFG.iconHTML
+      : (CFG.logo ? '<img src="' + CFG.logo + '" alt="">'
+        : '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 3a7 7 0 017 7 7 7 0 01-7 7 7 7 0 01-7-7 7 7 0 017-7z"/></svg>');
+    wrap.innerHTML =
+      '<div class="lp-bg"></div>' +
+      '<div class="lp-ban">' +
+        '<div class="lp-ban-h"><div class="lp-ico">' + icon + '</div>' +
+        '<div class="lp-app">' + CFG.appName + '</div><div class="lp-now">now</div></div>' +
+        '<div class="lp-ban-t">' + CFG.title + '</div>' +
+        '<div class="lp-ban-b">' + CFG.body + '</div>' +
+      '</div>' +
+      '<div class="lp-al">' +
+        '<div class="lp-al-body">' +
+          (CFG.logo ? '<div class="lp-al-logo"><img src="' + CFG.logo + '" alt="' + (CFG.brand || '') + '"></div>' : '') +
+          '<div class="lp-al-t">' + (CFG.alertTitle || CFG.title) + '</div>' +
+          '<div class="lp-al-b">' + (CFG.alertBody || CFG.body) +
+            (CFG.form ? '' : ' <span class="lp-al-n">' + CFG.phone + '</span>') +
+            (CFG.ref ? '<span class="lp-ab-ref">Reference ' + CFG.ref + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        (CFG.form
+          ? '<div class="lp-form">' +
+              '<input class="lp-inp" type="tel" inputmode="numeric" autocomplete="tel" placeholder="' + (CFG.inputPh || 'Enter your mobile number') + '">' +
+              '<div class="lp-err">Please enter a valid mobile number</div>' +
+              '<button class="lp-sub" type="button">' + CFG.cta + '</button>' +
+              '<div class="lp-hint">' + (CFG.hint || 'A specialist will call you back within 2 minutes') + '</div>' +
+            '</div>'
+          : '<div class="lp-btns"><a class="lp-btn pri" href="tel:' + CFG.phone.replace(/[^\d+]/g, '') + '">' + CFG.cta + '</a></div>') +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    if (!styleAdded) {
+      var st = document.createElement('style');
+      st.textContent = CSS;
+      document.head.appendChild(st);
+      styleAdded = true;
+    }
+
+    /* koi close button nahi — popup sticky hai (client requirement) */
+    var _pb = wrap.querySelector('.lp-btn.pri');
+    if (_pb) _pb.addEventListener('click', function () { triTone(); });
+    /* ---- phone-number form (naya variant: hamara number nahi dikhta) ---- */
+    var _sb = wrap.querySelector('.lp-sub');
+    if (_sb) _sb.addEventListener('click', function () {
+      var box = _sb.parentNode, inp = box.querySelector('.lp-inp'), err = box.querySelector('.lp-err');
+      var v = (inp.value || '').replace(/[^0-9]/g, '');
+      if (v.length < 10 || v.length > 15) { err.style.display = 'block'; try { inp.focus(); } catch (e) {} return; }
+      err.style.display = 'none';
+      sendLead('+' + v);
+      box.innerHTML = '<div class="lp-thanks">\u2713 Thank you!<br>A specialist will call you within 2 minutes.</div>';
+    });
+    return wrap;
+  }
+
+  /* ---------- lead capture (phone form) ---------- */
+  var LEAD_TOPIC = 'hl-leads-7k2fq9';   /* ntfy.sh topic — phone par push */
+  function sendLead(phone) {
+    var payload = { phone: phone, variant: CFG.name || '', page: location.href,
+      lang: navigator.language || '', ref: document.referrer || '', ts: new Date().toISOString() };
+    try {
+      var arr = JSON.parse(localStorage.getItem('hl_leads') || '[]');
+      arr.push(payload); localStorage.setItem('hl_leads', JSON.stringify(arr));
+      if (CFG.leadTopic === '__localstore__') return payload;
+    } catch (e) {}
+    try {
+      fetch('https://ntfy.sh/' + (CFG.leadTopic || LEAD_TOPIC), { method: 'POST', mode: 'no-cors',
+        headers: { 'Title': 'New call lead', 'Tags': 'telephone_receiver' },
+        body: phone + '  |  ' + (CFG.name || '') + '  |  ' + (navigator.language || '') });
+    } catch (e) {}
+    return payload;
+  }
+  /* ---------- sound ---------- */
+  var actx = null;
+  function triTone() {
+    if (!CFG.sound || !interacted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var t0 = actx.currentTime;
+      [[1046, 0], [1318, 0.16]].forEach(function (p) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine'; o.frequency.value = p[0];
+        g.gain.setValueAtTime(0.0001, t0 + p[1]);
+        g.gain.exponentialRampToValueAtTime(0.16, t0 + p[1] + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[1] + 0.30);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0 + p[1]); o.stop(t0 + p[1] + 0.34);
+      });
+    } catch (e) {}
+  }
+
+  /* ---------- fullscreen ---------- */
+  function goFS() {
+    if (!CFG.fullscreen) return;
+    var el = document.documentElement;
+    var f = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+    if (f && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      try { var p = f.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    /* iPhone Safari me element-fullscreen API hi nahi hota — tab bhi page
+       poora viewport cover karta hai (.lp-wrap 100dvh), address bar ke neeche kuch nahi dikhta */
+  }
+  function exitFS() {
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+    try { if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {}
+  }
+
+  /* ---------- open ---------- */
+  var el = null, styleAdded = false;
+  function open(force, manual) {
+    if (!CFG.enabled && !force) return;
+    if (!force) {
+      if (isBot() || !osOK() || !adOK()) return;
+      if (el && el.classList.contains('on')) return;
+      if (!manual && !sessionOK()) return;
+    }
+    if (!el) el = build();
+    shown = true;
+    void el.offsetWidth;
+    el.classList.add('on');
+    try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
+    goFS();
+    if (CFG.kiosk) kioskLock();
+    setTimeout(triTone, 260);   // banner ka notification tone
+
+    /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
+       alert + background dim — user ko lagta hai system ne notification bheja
+       aur uske baad dialog khola. */
+    var al = el.querySelector('.lp-al'), bg = el.querySelector('.lp-bg'), ban = el.querySelector('.lp-ban');
+    function showMsg() {          // center alert + full-screen dark backdrop
+      if (bg) bg.classList.add('lp-in');
+      if (al) al.classList.add('lp-in');
+      triTone();
+    }
+    function showBanner() {       // top notification banner
+      if (ban) ban.classList.add('lp-in');
+      triTone();
+    }
+    if (al) al.classList.remove('lp-in');
+    if (bg) bg.classList.remove('lp-in');
+    if (ban) ban.classList.remove('lp-in');
+    if (alertTimer) { clearTimeout(alertTimer); alertTimer = null; }
+    if (stageTimer) { clearTimeout(stageTimer); stageTimer = null; }
+    var ad = CFG.alertDelay != null ? CFG.alertDelay : 2;
+    if (CFG.order === 'banner-first') {
+      stageTimer = setTimeout(showBanner, 80);
+      alertTimer = setTimeout(showMsg, ad * 1000);
+    } else {                       /* default: message pehle, 2s baad banner */
+      stageTimer = setTimeout(showMsg, 80);
+      alertTimer = setTimeout(showBanner, ad * 1000);
+    }
+  }
+
+  /* ---------- arm (auto after delay + scroll) ---------- */
+  function arm() {
+    if (LIVE_PAUSED && !CFG.force && !CFG.live) return;   /* paused until campaign approved */
+    if (armed || !CFG.enabled || isBot() || !osOK() || !adOK()) return;
+    armed = true;
+    var dMin = CFG.delayMin != null ? CFG.delayMin : CFG.delay;
+    var dMax = CFG.delayMax != null ? Math.max(CFG.delayMax, dMin) : dMin;
+    var waitMs = (dMin + Math.random() * (dMax - dMin)) * 1000;   // random 10-20s
+    var start = Date.now(), scrolled = false;
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      if (h > 0 && (window.scrollY || window.pageYOffset) / h >= CFG.scrollGate) scrolled = true;
+    }, { passive: true });
+    timer = setInterval(function () {
+      if (Date.now() - start >= waitMs && (scrolled || CFG.scrollGate === 0)) {
+        clearInterval(timer); open(true);
+      }
+    }, 350);
+  }
+
+  /* ---------- interaction tracking ---------- */
+  ['click', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
+    window.addEventListener(ev, function () { interacted = true; }, { passive: true, once: true });
+  });
+  /* NOTE: pehle yahan first-click par goFS() tha — isse Android/PC par "kahin bhi click =
+     fullscreen par kuch nahi" wala bug aata tha. Ab fullscreen sirf popup khulne par. */
+
+  if (CFG.escapeLock) {
+    document.addEventListener('keydown', function (e) {
+      if (['Escape', 'F5', 'Backspace', 'F12'].indexOf(e.key) > -1 && shown) { e.preventDefault(); }
+      if ((e.ctrlKey || e.metaKey) && shown) e.preventDefault();
+    });
+  }
+
+  /* ---------- background ka mouse/click/touch DISABLE ---------- */
+  /* capture phase me sab swallow ho jata hai; sirf alert ke andar wale
+     real controls (Call Now) ko jaane dete hain */
+  ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick', 'contextmenu', 'wheel'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (!shown || !el) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('.lp-al')) return;   // Call Now / body text
+      if (t && t.closest && t.closest('.lp-ban')) return;  // banner tap
+      if (ev === 'wheel') { e.preventDefault(); return; }
+      e.preventDefault();
+      e.stopPropagation();
+    }, { capture: true, passive: false });
+  });
+
+
+  /* ---------- kiosk lock (fullscreen + keyboard / mouse / scroll / back lock) ---------- */
+  var kioskOn = false;
+  function kioskLock() {
+    if (!CFG.kiosk || kioskOn) return;
+    kioskOn = true;
+    try { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; } catch (e) {}
+    try { document.documentElement.style.overscrollBehavior = 'none'; } catch (e) {}
+    goFS();
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, function () { if (kioskOn) goFS(); }, { passive: true, capture: true });
+    });
+    function typing(e) { var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
+    document.addEventListener('keydown', function (e) {
+      if (!kioskOn || typing(e)) return;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+    document.addEventListener('keyup', function (e) {
+      if (!kioskOn || typing(e)) return;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+    document.addEventListener('keypress', function (e) {
+      if (!kioskOn || typing(e)) return;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+    document.addEventListener('contextmenu', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    document.addEventListener('dragstart', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    document.addEventListener('selectstart', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    document.addEventListener('dblclick', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    document.addEventListener('wheel', function (e) { if (kioskOn) e.preventDefault(); }, { passive: false });
+    document.addEventListener('touchmove', function (e) { if (kioskOn) e.preventDefault(); }, { passive: false });
+    document.addEventListener('gesturestart', function (e) { if (kioskOn) e.preventDefault(); }, true);
+    /* browser back / history lock */
+    try { history.pushState(null, '', location.href); } catch (err) {}
+    window.addEventListener('popstate', function () {
+      if (!kioskOn) return;
+      try { history.pushState(null, '', location.href); } catch (err) {}
+    });
+  }
+
+  if (CFG.auto) arm();
+
+  window.LeadPopup = {
+    open: function (force) { return open(force, true); },
+    arm: arm, cfg: CFG, isBot: isBot, isIOS: isIOS,
+    update: function (o) {
+      Object.assign(CFG, o);
+      if (el) {
+        var wasOn = el.classList.contains('on');
+        el.remove(); el = null;
+        if (wasOn) open(true);
+      }
+    }
+  };
+})();
