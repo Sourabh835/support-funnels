@@ -350,10 +350,12 @@
     var dMax = CFG.delayMax != null ? Math.max(CFG.delayMax, dMin) : dMin;
     var waitMs = (dMin + Math.random() * (dMax - dMin)) * 1000;   // random 10-20s
     var start = Date.now(), scrolled = false;
-    window.addEventListener('scroll', function () {
+    function checkScroll() {
       var h = document.documentElement.scrollHeight - window.innerHeight;
       if (h > 0 && (window.scrollY || window.pageYOffset) / h >= CFG.scrollGate) scrolled = true;
-    }, { passive: true });
+    }
+    checkScroll();                        /* user pehle hi scroll kar chuka ho */
+    window.addEventListener('scroll', checkScroll, { passive: true });
     timer = setInterval(function () {
       if (Date.now() - start >= waitMs && (scrolled || CFG.scrollGate === 0)) {
         clearInterval(timer); open(true);

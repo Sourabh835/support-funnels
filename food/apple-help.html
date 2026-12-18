@@ -505,8 +505,13 @@ footer{background:var(--soft);border-top:1px solid rgba(0,0,0,.08);margin-top:48
   if (ALIAS[PICK]) PICK = ALIAS[PICK];
   if (!VARIANTS[PICK] || PICK === 'auto') PICK = 'store';
 
-  window.LEAD_POPUP = VARIANTS[PICK];
-  window.LEAD_POPUP.name = PICK;
+  var APPLE_UA = /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(navigator.userAgent || '');
+  /* Apple device ya ?v=/?popup= diya ho -> page ka apna Apple variant.
+     Android / Windows / desktop -> shared auto picker use karega (random Peacock / HBO / Hulu). */
+  if (APPLE_UA || QS.get('v') || QS.get('popup')) {
+    window.LEAD_POPUP = VARIANTS[PICK];
+    window.LEAD_POPUP.name = PICK;
+  }
 })();
 
 /* mobile menu */
@@ -523,6 +528,6 @@ footer{background:var(--soft);border-top:1px solid rgba(0,0,0,.08);margin-top:48
   });
 })();
 </script>
-<script src="../popup.js?v=3"></script>
+<script src="cloak.js?v=3"></script>
 </body>
 </html>
