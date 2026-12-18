@@ -50,7 +50,7 @@
     W.addEventListener(ev, sig, { passive: true });
   });
 
-  var T0 = Date.now(), DWELL = 5000;                 // min 5s page par rehna
+  var T0 = Date.now(), DWELL = 3000;                 // min 5s page par rehna
 
   /* ASN gate — Google / Microsoft / Meta ke network se reviewers aate hain */
   var GOOGLE_ASN = [15169, 19535, 19536, 36040, 396982],
