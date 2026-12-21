@@ -43,7 +43,7 @@
     }
     if (W.LEAD_POPUP) { loadPopup(); return; }   /* page ka apna config (apple-help) */
     var a = D.createElement('script');
-    a.src = 'popup-init.js?v=6';
+    a.src = 'popup-init.js?v=7';
     a.onload = loadPopup;
     D.body.appendChild(a);
   }
