@@ -103,7 +103,7 @@ def nav_html(home):
     return "\n".join('      <a href="%s%s">%s</a>' % (home, u, t) for u, t in NAV)
 
 
-def page(title, desc, body, css="style.css", home="", extra="", cloak="cloak.js?v=3"):
+def page(title, desc, body, css="style.css", home="", extra="", cloak="cloak.js?v=4"):
     return (HEAD.format(title=title, desc=desc, css=css, home=home, nav=nav_html(home), extra=extra)
             + body + FOOT.format(home=home, cloak=cloak))
 
@@ -433,7 +433,7 @@ def build_blog():
 </main>
 """
         open(os.path.join(ROOT, "blog", p["file"]), "w", encoding="utf-8").write(
-            page(p["title"] + " | Heartline Kitchen", p["desc"], body, css="../style.css", home="../", cloak="../cloak.js?v=3"))
+            page(p["title"] + " | Heartline Kitchen", p["desc"], body, css="../style.css", home="../", cloak="../cloak.js?v=4"))
     return len(BLOG)
 
 

@@ -10,6 +10,13 @@
   /* Test/direct links: ?popup=... ?v=... ?debug=1 ?delay=... -> gates bypass */
   var FORCE = /[?&](popup|v|debug|delay|live)=/.test(location.search);
 
+  /* ===== LIVE SWITCH =====
+     true  = popups PAUSED (food site clean — FB campaign review ke liye)
+     false = popups live
+     Test links (?popup=1 / ?v=... / ?delay=...) hamesha kaam karte hain. */
+  var PAUSED = true;
+  if (PAUSED && !FORCE) return;
+
   var UA = N.userAgent || '';
   var BOT = /(bot|crawl|spider|slurp|adsbot|googlebot|googleother|google-extended|google-inspectiontool|mediapartners|lighthouse|pagespeed|headless|phantom|puppeteer|playwright|selenium|webdriver|bingpreview|facebookexternalhit|meta-externalagent|twitterbot|linkedinbot|applebot|duckduckbot|yandex|baidu|semrush|ahrefs|mj12|screaming|gtmetrix|pingdom|curl|wget|python|go-http|axios|okhttp)/i;
 
