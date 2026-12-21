@@ -1,0 +1,202 @@
+{
+ "soups": [
+  {
+   "id": "chicken-noodle",
+   "title": "Old-fashioned chicken and noodle soup",
+   "meta": "20 min prep \u00b7 40 min simmer \u00b7 Serves 2\u20133",
+   "ing": "<li>2 bone-in chicken thighs, skin removed</li>\n      <li>6 cups water or chicken broth</li>\n      <li>2 carrots, sliced</li>\n      <li>2 celery stalks, sliced</li>\n      <li>1 small onion, chopped</li>\n      <li>1 bay leaf, &frac12; tsp dried thyme</li>\n      <li>1 cup egg noodles</li>\n      <li>Salt and pepper, 1 tbsp chopped parsley</li>",
+   "steps": "<li>Put the chicken, water, carrots, celery, onion, bay leaf and thyme in a pot and bring to a gentle boil.</li>\n      <li>Lower the heat and simmer 30 minutes, until the chicken is cooked through.</li>\n      <li>Lift the chicken out, cool it slightly, then shred the meat and return it to the pot.</li>\n      <li>Add the noodles and simmer 8 minutes until tender. Season, remove the bay leaf, stir in the parsley.</li>",
+   "tip": ""
+  },
+  {
+   "id": "beef-barley",
+   "title": "Beef barley soup",
+   "meta": "20 min prep \u00b7 60 min simmer \u00b7 Serves 2\u20133",
+   "ing": "<li>&frac12; lb beef chuck, cut in small cubes</li>\n      <li>1 tbsp oil</li>\n      <li>1 onion, chopped</li>\n      <li>2 carrots, sliced</li>\n      <li>2 celery stalks, sliced</li>\n      <li>&frac13; cup pearl barley, rinsed</li>\n      <li>4 cups beef broth</li>\n      <li>1 bay leaf, salt, pepper</li>",
+   "steps": "<li>Brown the beef in the oil in a heavy pot, about 5 minutes. Remove it.</li>\n      <li>Cook the onion, carrots and celery for 5 minutes, then return the beef.</li>\n      <li>Add the barley, broth, bay leaf and 1 cup water. Cover and simmer 50\u201360 minutes until the barley is soft.</li>\n      <li>Season, remove the bay leaf and serve.</li>",
+   "tip": ""
+  },
+  {
+   "id": "potato-leek",
+   "title": "Potato leek soup",
+   "meta": "15 min prep \u00b7 25 min simmer \u00b7 Serves 2",
+   "ing": "<li>2 leeks, white parts only, sliced and washed well</li>\n      <li>2 tbsp butter</li>\n      <li>3 medium potatoes, peeled and cubed</li>\n      <li>3 cups chicken or vegetable broth</li>\n      <li>&frac12; cup milk or cream</li>\n      <li>Salt, white pepper, chives to finish</li>",
+   "steps": "<li>Cook the leeks in the butter over low heat for 8 minutes until soft, not brown.</li>\n      <li>Add the potatoes and broth and simmer 20 minutes until the potatoes fall apart.</li>\n      <li>Mash roughly with a potato masher (or blend half of it) and stir in the milk.</li>\n      <li>Season and top with chives.</li>",
+   "tip": ""
+  },
+  {
+   "id": "split-pea",
+   "title": "Split pea soup with ham",
+   "meta": "10 min prep \u00b7 60\u201375 min simmer \u00b7 Serves 2\u20133",
+   "ing": "<li>1 cup dried split peas, rinsed</li>\n      <li>1 ham hock or &frac12; cup diced ham</li>\n      <li>1 onion, chopped</li>\n      <li>2 carrots, diced</li>\n      <li>2 celery stalks, diced</li>\n      <li>6 cups water</li>\n      <li>1 bay leaf, &frac12; tsp dried thyme, salt, pepper</li>",
+   "steps": "<li>Put everything except the salt in a pot and bring to a boil.</li>\n      <li>Lower the heat, cover, and simmer 60\u201375 minutes until the peas have broken down.</li>\n      <li>Remove the bay leaf and the hock, shred any meat back into the pot, then season.</li>",
+   "tip": ""
+  },
+  {
+   "id": "vegetable",
+   "title": "Homemade vegetable soup",
+   "meta": "20 min prep \u00b7 35 min simmer \u00b7 Serves 2\u20133",
+   "ing": "<li>1 onion, chopped</li>\n      <li>1 tbsp oil</li>\n      <li>2 carrots, diced</li>\n      <li>2 potatoes, diced</li>\n      <li>2 celery stalks, diced</li>\n      <li>1 cup green beans, cut in short pieces</li>\n      <li>1 can (14.5 oz) diced tomatoes</li>\n      <li>4 cups vegetable or chicken broth</li>\n      <li>1 tsp dried oregano, 1 bay leaf, salt, pepper</li>",
+   "steps": "<li>Cook the onion in the oil for 5 minutes in a large pot.</li>\n      <li>Add the remaining vegetables, tomatoes, broth, oregano, bay leaf and 1 cup water.</li>\n      <li>Simmer 30\u201335 minutes until all the vegetables are tender. Season and remove the bay leaf.</li>",
+   "tip": ""
+  },
+  {
+   "id": "broccoli-cheese",
+   "title": "Broccoli cheese soup",
+   "meta": "15 min prep \u00b7 25 min simmer \u00b7 Serves 2",
+   "ing": "<li>3 tbsp butter</li>\n      <li>3 tbsp flour</li>\n      <li>2 cups milk</li>\n      <li>1 cup chicken or vegetable broth</li>\n      <li>2 cups broccoli florets, chopped small</li>\n      <li>1 small carrot, grated</li>\n      <li>1&frac12; cups shredded sharp cheddar</li>\n      <li>Salt, pepper, pinch of nutmeg</li>",
+   "steps": "<li>Melt the butter, whisk in the flour and cook 1 minute.</li>\n      <li>Add the milk slowly, whisking, then the broth. Simmer until it thickens slightly.</li>\n      <li>Add the broccoli and carrot and simmer 12\u201315 minutes until the broccoli is soft.</li>\n      <li>Take the pot off the heat before stirring in the cheese \u2014 high heat makes it grainy. Season and serve.</li>",
+   "tip": ""
+  }
+ ],
+ "casseroles": [
+  {
+   "id": "tuna-noodle",
+   "title": "Tuna noodle casserole",
+   "meta": "15 min prep \u00b7 30 min bake \u00b7 375&deg;F \u00b7 Serves 2\u20133",
+   "ing": "<li>3 cups egg noodles, cooked</li>\n      <li>1 can (5 oz) tuna in water, drained</li>\n      <li>1 can (10.5 oz) cream of mushroom soup</li>\n      <li>&frac12; cup milk</li>\n      <li>&frac12; cup frozen peas</li>\n      <li>2 tbsp diced onion (optional)</li>\n      <li>&frac12; cup shredded cheddar</li>\n      <li>Salt, pepper, &frac12; tsp onion powder</li>\n      <li>&frac12; cup crushed potato chips or breadcrumbs for the top</li>",
+   "steps": "<li>Heat the oven to 375&deg;F. Butter a small 9&times;9 dish.</li>\n      <li>Stir the soup and milk together in a bowl, then mix in the tuna, peas, onion, seasoning and half the cheese.</li>\n      <li>Fold in the cooked noodles and spread in the dish. Top with the remaining cheese and the crumbs.</li>\n      <li>Bake 30 minutes until browned and bubbling at the edges. Rest 5 minutes before serving.</li>",
+   "tip": ""
+  },
+  {
+   "id": "green-bean",
+   "title": "Green bean casserole (small batch)",
+   "meta": "10 min prep \u00b7 25 min bake \u00b7 350&deg;F \u00b7 Serves 2",
+   "ing": "<li>2 cups frozen green beans, thawed and drained</li>\n      <li>&frac12; can (10.5 oz) cream of mushroom soup</li>\n      <li>&frac14; cup milk</li>\n      <li>&frac12; tsp soy sauce</li>\n      <li>Freshly ground black pepper</li>\n      <li>&frac12; cup French-fried onions, for the top</li>",
+   "steps": "<li>Heat the oven to 350&deg;F.</li>\n      <li>Mix the beans, soup, milk, soy sauce and pepper in a bowl and pour into a small baking dish.</li>\n      <li>Bake 20 minutes, then scatter the fried onions on top and bake 5 minutes more.</li>",
+   "tip": ""
+  },
+  {
+   "id": "chicken-rice",
+   "title": "Chicken and rice casserole",
+   "meta": "15 min prep + 30 min cook rice \u00b7 30 min bake \u00b7 375&deg;F \u00b7 Serves 2",
+   "ing": "<li>1 cup cooked white rice</li>\n      <li>1 cup shredded cooked chicken (rotisserie is fine)</li>\n      <li>1 can (10.5 oz) cream of chicken soup</li>\n      <li>&frac12; cup milk</li>\n      <li>&frac12; cup frozen mixed vegetables</li>\n      <li>&frac12; tsp dried thyme, salt, pepper</li>\n      <li>&frac34; cup shredded cheddar or colby</li>",
+   "steps": "<li>Heat the oven to 375&deg;F. Mix the rice, chicken, soup, milk, vegetables and seasoning together.</li>\n      <li>Spread in a 9&times;9 dish and cover with foil.</li>\n      <li>Bake 20 minutes, uncover, scatter the cheese on top and bake 10 minutes until golden.</li>",
+   "tip": ""
+  },
+  {
+   "id": "scalloped-potatoes",
+   "title": "Scalloped potatoes with ham",
+   "meta": "20 min prep \u00b7 50\u201360 min bake \u00b7 375&deg;F \u00b7 Serves 2\u20133",
+   "ing": "<li>3 medium potatoes, thinly sliced</li>\n      <li>1 cup diced ham</li>\n      <li>1 small onion, thinly sliced</li>\n      <li>2 tbsp butter</li>\n      <li>2 tbsp flour</li>\n      <li>1&frac14; cups milk</li>\n      <li>&frac12; tsp salt, &frac14; tsp pepper, pinch of nutmeg</li>\n      <li>&frac12; cup shredded cheese (optional)</li>",
+   "steps": "<li>Heat the oven to 375&deg;F and butter a small baking dish.</li>\n      <li>Layer the potatoes, onion and ham in the dish.</li>\n      <li>Melt the butter in a saucepan, whisk in the flour for one minute, then add the milk slowly, stirring until it thickens. Season it.</li>\n      <li>Pour the sauce over the potatoes, cover with foil and bake 40 minutes.</li>\n      <li>Uncover, add the cheese if using, and bake 15\u201320 minutes more until the top is brown and a knife slides through the potatoes.</li>",
+   "tip": ""
+  },
+  {
+   "id": "beef-macaroni",
+   "title": "Cheesy beef and macaroni",
+   "meta": "20 min prep \u00b7 25 min bake \u00b7 350&deg;F \u00b7 Serves 2",
+   "ing": "<li>&frac12; lb ground beef</li>\n      <li>1 small onion, chopped</li>\n      <li>1 cup dry elbow macaroni, cooked</li>\n      <li>1 cup tomato sauce</li>\n      <li>1 tsp Worcestershire sauce, salt, pepper</li>\n      <li>1 cup shredded cheddar</li>",
+   "steps": "<li>Heat the oven to 350&deg;F.</li>\n      <li>Brown the beef and onion in a skillet, breaking up the meat. Drain off the fat.</li>\n      <li>Stir in the tomato sauce, Worcestershire, salt and pepper and simmer 5 minutes.</li>\n      <li>Mix with the cooked macaroni in a small baking dish, top with cheese and bake 25 minutes.</li>",
+   "tip": ""
+  },
+  {
+   "id": "meatloaf",
+   "title": "Meatloaf for two",
+   "meta": "15 min prep \u00b7 45\u201350 min bake \u00b7 350&deg;F \u00b7 Serves 2\u20133",
+   "ing": "<li>&frac12; lb ground beef (80/20)</li>\n      <li>&frac14; lb ground pork</li>\n      <li>&frac12; cup dry breadcrumbs</li>\n      <li>1 egg, beaten</li>\n      <li>1 small onion, finely chopped</li>\n      <li>2 tbsp ketchup, plus 2 tbsp for the top</li>\n      <li>1 tsp Worcestershire sauce, &frac12; tsp salt, &frac14; tsp pepper</li>\n      <li>&frac14; tsp dried thyme or oregano</li>",
+   "steps": "<li>Heat the oven to 350&deg;F. Mix everything except the topping ketchup in a bowl \u2014 use your hands, but don't overwork it.</li>\n      <li>Shape into a small loaf on a lined sheet pan or in a small loaf pan.</li>\n      <li>Spread the ketchup over the top and bake 45\u201350 minutes, until the centre reads 160&deg;F.</li>\n      <li>Let it rest 10 minutes before slicing.</li>",
+   "tip": ""
+  }
+ ],
+ "slow-cooker": [
+  {
+   "id": "pot-roast",
+   "title": "Classic pot roast for two",
+   "meta": "15 min prep \u00b7 8\u20139 hours on low \u00b7 Serves 2 with leftovers",
+   "ing": "<li>1 chuck roast, about 2 lb</li>\n      <li>1 tbsp vegetable oil, for searing</li>\n      <li>1 onion, cut in wedges</li>\n      <li>4 whole carrots, peeled, cut in 2-inch pieces</li>\n      <li>4 medium potatoes, halved</li>\n      <li>1 cup beef broth</li>\n      <li>1 tbsp Worcestershire sauce</li>\n      <li>1 tsp dried thyme, 1 bay leaf</li>\n      <li>Salt and pepper to taste</li>",
+   "steps": "<li>Pat the roast dry and season it well with salt and pepper. Heat the oil in a skillet over high heat and brown the roast on all sides, about 3 minutes per side. (This step is optional, but it makes a real difference.)</li>\n      <li>Put the onion, carrots and potatoes in the bottom of the slow cooker and set the roast on top.</li>\n      <li>Pour the broth and Worcestershire around it, then add the thyme and bay leaf.</li>\n      <li>Cover and cook on low for 8 to 9 hours, until the meat falls apart with a fork.</li>\n      <li>Pull out the bay leaf. Taste the juices and add salt if needed \u2014 the broth and browning salt it more than you'd think.</li>",
+   "tip": ""
+  },
+  {
+   "id": "beef-stew",
+   "title": "Old-fashioned beef stew",
+   "meta": "20 min prep \u00b7 7\u20138 hours on low \u00b7 Serves 2\u20133",
+   "ing": "<li>1 lb stew beef, cut in 1-inch chunks</li>\n      <li>2 tbsp flour, salt and pepper mixed in</li>\n      <li>1 onion, chopped</li>\n      <li>3 carrots, cut in rounds</li>\n      <li>2 potatoes, cubed</li>\n      <li>1 can (14.5 oz) diced tomatoes</li>\n      <li>1 cup beef broth</li>\n      <li>1 tsp tomato paste, 1 tsp dried thyme</li>\n      <li>2 tsp Worcestershire sauce</li>",
+   "steps": "<li>Toss the beef in the flour mixture until coated.</li>\n      <li>Put the onion, carrots and potatoes in the slow cooker; lay the beef on top.</li>\n      <li>Pour in the tomatoes, broth and Worcestershire; add the tomato paste and thyme and stir once.</li>\n      <li>Cook on low 7 to 8 hours. The stew should be thick \u2014 if it's thin, take the lid off for the last 30 minutes.</li>",
+   "tip": ""
+  },
+  {
+   "id": "chicken-gravy",
+   "title": "Slow cooker chicken and gravy",
+   "meta": "10 min prep \u00b7 6 hours on low \u00b7 Serves 2",
+   "ing": "<li>2 boneless, skinless chicken breasts</li>\n      <li>1 can (10.5 oz) cream of chicken soup</li>\n      <li>&frac12; cup chicken broth</li>\n      <li>1 small onion, sliced</li>\n      <li>1 tsp dried parsley, &frac12; tsp garlic powder</li>\n      <li>Salt and pepper</li>\n      <li>2 tbsp cornstarch mixed with 2 tbsp cold water</li>",
+   "steps": "<li>Season the chicken and put it in the cooker with the onion.</li>\n      <li>Whisk the soup, broth, parsley and garlic powder together and pour over.</li>\n      <li>Cook on low 6 hours (or high 3 hours) until the chicken shreds easily.</li>\n      <li>Move the chicken to a plate and shred it. Whisk the cornstarch slurry into the juices and let it bubble 5 minutes to thicken.</li>\n      <li>Return the chicken to the gravy and serve over mashed potatoes or rice.</li>",
+   "tip": ""
+  },
+  {
+   "id": "pulled-pork",
+   "title": "Simple pulled pork",
+   "meta": "10 min prep \u00b7 8\u201310 hours on low \u00b7 Serves 2\u20133",
+   "ing": "<li>1 boneless pork shoulder, about 2 lb</li>\n      <li>1 tbsp brown sugar, 1 tsp paprika, 1 tsp salt, &frac12; tsp black pepper</li>\n      <li>&frac12; tsp garlic powder, &frac12; tsp onion powder</li>\n      <li>&frac14; cup apple cider vinegar</li>\n      <li>&frac12; cup chicken broth</li>\n      <li>1 tbsp barbecue sauce, plus more for serving</li>",
+   "steps": "<li>Mix the sugar, paprika, salt, pepper, garlic and onion powder and rub it all over the pork.</li>\n      <li>Put the pork in the cooker, pour in the vinegar and broth.</li>\n      <li>Cook on low 8 to 10 hours, until it shreds with a fork.</li>\n      <li>Shred, toss with the cooking juices and the barbecue sauce.</li>",
+   "tip": ""
+  },
+  {
+   "id": "chicken-rice",
+   "title": "Creamy chicken and rice",
+   "meta": "10 min prep \u00b7 5\u20136 hours on low \u00b7 Serves 2",
+   "ing": "<li>2 chicken thighs, boneless and skinless</li>\n      <li>&frac34; cup long-grain white rice (not instant)</li>\n      <li>1 can (10.5 oz) cream of mushroom soup</li>\n      <li>1 cup chicken broth</li>\n      <li>1 small onion, chopped</li>\n      <li>&frac12; tsp dried thyme, salt, pepper</li>\n      <li>&frac12; cup frozen peas (add at the end)</li>",
+   "steps": "<li>Stir the rice, soup, broth, onion and thyme together in the cooker.</li>\n      <li>Set the seasoned chicken on top.</li>\n      <li>Cook on low 5 to 6 hours \u2014 check at 4&frac12; that the rice hasn't dried out; add a splash of broth if it has.</li>\n      <li>Stir in the peas, put the lid back on for 5 minutes, then serve.</li>",
+   "tip": ""
+  },
+  {
+   "id": "ham-beans",
+   "title": "Ham and white beans",
+   "meta": "10 min prep + overnight soak \u00b7 7\u20138 hours on low \u00b7 Serves 2\u20133",
+   "ing": "<li>1 cup dried white beans (great northern or navy), soaked overnight, drained</li>\n      <li>1 ham hock, or 1 cup diced ham</li>\n      <li>1 onion, chopped</li>\n      <li>2 carrots, diced</li>\n      <li>3 cups water or ham stock</li>\n      <li>1 bay leaf, &frac12; tsp dried thyme, salt and pepper</li>",
+   "steps": "<li>Put the soaked beans, ham hock, onion, carrots and bay leaf in the cooker.</li>\n      <li>Pour in the water \u2014 it should cover the beans by about an inch.</li>\n      <li>Cook on low 7 to 8 hours until the beans are soft.</li>\n      <li>Remove the bay leaf and the hock, shred any meat off it, season and serve.</li>",
+   "tip": ""
+  }
+ ],
+ "cooking-for-two": [
+  {
+   "id": "eggs",
+   "title": "Breakfast for Dinner: Eggs and Home Fries",
+   "meta": "One skillet \u00b7 25 minutes \u00b7 Serves 2",
+   "ing": "<li>4 eggs</li>\n        <li>2 potatoes, diced small</li>\n        <li>Half an onion, diced</li>\n        <li>2 tbsp butter</li>\n        <li>Salt and pepper</li>\n        <li>A handful of cheese, if you have it</li>",
+   "steps": "<li>Fry the potatoes and onion in butter over medium heat for 12\u201315 minutes, turning now and then, until browned and soft inside.</li>\n        <li>Push them to one side of the pan and crack in the eggs.</li>\n        <li>Scramble gently, fold everything together, and finish with cheese and black pepper.</li>",
+   "tip": ""
+  },
+  {
+   "id": "chili",
+   "title": "Small-Batch Chili",
+   "meta": "One pot \u00b7 30 minutes \u00b7 Serves 2\u20133",
+   "ing": "<li>Half a pound of ground beef</li>\n        <li>1 can diced tomatoes</li>\n        <li>1 can kidney beans, rinsed</li>\n        <li>Half an onion, chopped</li>\n        <li>1 tbsp chili powder, 1 tsp cumin</li>\n        <li>Salt to taste</li>",
+   "steps": "<li>Brown the beef with the onion in a saucepan; drain the fat.</li>\n        <li>Add the chili powder and cumin and stir for ten seconds.</li>\n        <li>Add tomatoes and beans, bring to a simmer, and cook 15 minutes. Salt at the end.</li>",
+   "tip": "<p><strong>Leftovers:</strong> chili thickens overnight \u2014 reheat with a splash of water.</p>"
+  },
+  {
+   "id": "soup",
+   "title": "Bean Soup from the Pantry",
+   "meta": "One pot \u00b7 25 minutes \u00b7 Serves 2\u20133",
+   "ing": "<li>2 cans white beans, rinsed</li>\n        <li>1 quart chicken or vegetable broth</li>\n        <li>1 carrot, diced; 1 celery stalk, diced</li>\n        <li>1 clove garlic, minced</li>\n        <li>1 tsp olive oil, salt, pepper, pinch of thyme</li>",
+   "steps": "<li>Cook the carrot, celery and garlic in the oil for five minutes.</li>\n        <li>Add the broth and beans and simmer 20 minutes.</li>\n        <li>Mash a cup of beans against the side of the pot to thicken. Finish with pepper and a drizzle of oil.</li>",
+   "tip": ""
+  },
+  {
+   "id": "pan-seared-chicken",
+   "title": "Pan-Seared Chicken and Greens",
+   "meta": "One skillet \u00b7 20 minutes \u00b7 Serves 2",
+   "ing": "<li>2 boneless chicken breasts, about 6 oz each</li>\n        <li>1 tbsp olive oil, salt, pepper, paprika</li>\n        <li>2 handfuls spinach or a cup of green beans</li>\n        <li>Lemon wedges</li>",
+   "steps": "<li>Pat the chicken dry and season. Cook in a hot pan 5\u20136 minutes per side, until the centre reaches 165\u00b0F.</li>\n        <li>Remove the chicken. Add the greens to the same pan with a splash of water for two minutes.</li>\n        <li>Serve with lemon.</li>",
+   "tip": ""
+  },
+  {
+   "id": "sausage-peppers",
+   "title": "Sheet-Pan Sausage and Peppers",
+   "meta": "Sheet pan \u00b7 30 minutes \u00b7 Serves 2",
+   "ing": "<li>2 sweet or hot Italian sausages</li>\n        <li>1 bell pepper, sliced; 1 onion, sliced</li>\n        <li>1 tbsp olive oil, salt, oregano</li>\n        <li>Rolls and mustard, to serve</li>",
+   "steps": "<li>Toss the vegetables with oil, salt and oregano. Lay the sausages on top.</li>\n        <li>Roast at 425\u00b0F for 25 minutes, turning once. Sausages must reach 165\u00b0F inside.</li>\n        <li>Serve on rolls with mustard.</li>",
+   "tip": ""
+  },
+  {
+   "id": "beef-broccoli",
+   "title": "Beef and Broccoli Stir-Fry",
+   "meta": "Skillet \u00b7 15 minutes \u00b7 Serves 2",
+   "ing": "<li>Half a pound of beef, thinly sliced</li>\n        <li>2 cups broccoli florets</li>\n        <li>2 tbsp soy sauce, 1 tsp cornstarch, 1 tsp sugar</li>\n        <li>2 cloves garlic, 1 tbsp oil</li>",
+   "steps": "<li>Coat the beef in cornstarch and half the soy sauce. Sear two minutes and set aside.</li>\n        <li>Cook the broccoli with a splash of water for four minutes, then add garlic.</li>\n        <li>Return the beef, add the soy-sugar mix, and stir until glossy.</li>",
+   "tip": ""
+  }
+ ]
+}
