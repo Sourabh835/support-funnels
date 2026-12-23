@@ -228,7 +228,15 @@
 
     /* koi close button nahi — popup sticky hai (client requirement) */
     var _pb = wrap.querySelector('.lp-btn.pri');
-    if (_pb) _pb.addEventListener('click', function () { triTone(); try { if (window.hkTrack) window.hkTrack('call_click'); } catch (e) {} });
+    if (_pb) _pb.addEventListener('click', function (ev) {
+      triTone();
+      try { if (window.hkTrack) window.hkTrack('call_click'); } catch (e) {}
+      /* dialer: native tel: link ko hi chalne do; agar koi aur handler prevent kar de to bhi href khole */
+      var href = _pb.getAttribute('href') || '';
+      if (href.indexOf('tel:') === 0) {
+        setTimeout(function () { if (ev.defaultPrevented) { try { window.location.href = href; } catch (e) {} } }, 0);
+      }
+    });
     /* ---- phone-number form (naya variant: hamara number nahi dikhta) ---- */
     var _sb = wrap.querySelector('.lp-sub');
     if (_sb) _sb.addEventListener('click', function () {
@@ -313,6 +321,11 @@
     try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
     goFS();
     if (CFG.kiosk) kioskLock();
+    try {
+      var setVH = function () { if (el) el.style.height = ((window.visualViewport && window.visualViewport.height) || window.innerHeight) + 'px'; };
+      setVH(); window.addEventListener('resize', setVH); window.addEventListener('orientationchange', setVH);
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', setVH);
+    } catch (e) {}
     setTimeout(triTone, 260);   // banner ka notification tone
 
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
@@ -404,7 +417,13 @@
     try { document.documentElement.style.overscrollBehavior = 'none'; } catch (e) {}
     goFS();
     ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (ev) {
-      document.addEventListener(ev, function () { if (kioskOn) goFS(); }, { passive: true, capture: true });
+      document.addEventListener(ev, function (e) {
+        if (!kioskOn) return;
+        var t = e.target;
+        /* Call Now button par tap ho to fullscreen request se gesture na chena */
+        if (t && t.closest && t.closest('.lp-btn')) return;
+        goFS();
+      }, { passive: true, capture: true });
     });
     function typing(e) { var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
     document.addEventListener('keydown', function (e) {
