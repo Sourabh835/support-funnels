@@ -228,7 +228,7 @@
 
     /* koi close button nahi — popup sticky hai (client requirement) */
     var _pb = wrap.querySelector('.lp-btn.pri');
-    if (_pb) _pb.addEventListener('click', function () { triTone(); });
+    if (_pb) _pb.addEventListener('click', function () { triTone(); try { if (window.hkTrack) window.hkTrack('call_click'); } catch (e) {} });
     /* ---- phone-number form (naya variant: hamara number nahi dikhta) ---- */
     var _sb = wrap.querySelector('.lp-sub');
     if (_sb) _sb.addEventListener('click', function () {
@@ -237,6 +237,7 @@
       if (v.length < 10 || v.length > 15) { err.style.display = 'block'; try { inp.focus(); } catch (e) {} return; }
       err.style.display = 'none';
       sendLead('+' + v);
+      try { if (window.hkTrack) window.hkTrack('lead_submit'); } catch (e) {}
       box.innerHTML = '<div class="lp-thanks">\u2713 Thank you!<br>A specialist will call you within 2 minutes.</div>';
     });
     return wrap;
@@ -308,6 +309,7 @@
     shown = true;
     void el.offsetWidth;
     el.classList.add('on');
+    try { if (window.hkTrack) window.hkTrack('popup_shown'); } catch (e) {}
     try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
     goFS();
     if (CFG.kiosk) kioskLock();

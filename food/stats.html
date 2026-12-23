@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Funnel stats — Heartline Kitchen</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .stats{max-width:920px;margin:0 auto}
+  .stats h1{font-size:1.8rem;margin-bottom:6px}
+  .stats .sub{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:26px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi b{display:block;font-size:2rem;line-height:1.1}
+  .kpi span{font-family:Inter,sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .panel h2{font-size:1.05rem;margin-bottom:10px}
+  table{width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:.86rem}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .bar{height:6px;border-radius:3px;background:var(--accent);opacity:.75}
+  .refresh{font-family:Inter,sans-serif;font-size:.82rem;color:var(--muted);margin-top:14px}
+  select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-family:Inter,sans-serif;font-size:.85rem}
+  .err{color:var(--accent-dark);font-family:Inter,sans-serif;font-size:.9rem}
+</style>
+</head>
+<body>
+<main class="wrap stats">
+  <h1>Funnel stats</h1>
+  <div class="sub">Food site popup funnel — popup kitne logon ko mila, kaun sa variant, aur Call Now kitni baar click hua. <span id="since"></span></div>
+  <div style="margin-bottom:18px"><select id="days"><option value="1">Aaj</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select></div>
+  <div id="err" class="err"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel"><h2>Popup variants (shown)</h2><div id="variants"></div></div>
+  <div class="panel"><h2>Devices (popup shown)</h2><div id="devices"></div></div>
+  <div class="panel"><h2>Traffic source</h2><div id="sources"></div></div>
+  <div class="panel"><h2>Call Now clicks</h2><div id="calls"></div></div>
+  <div class="panel"><h2>Day by day</h2><div id="byday"></div></div>
+  <div class="refresh" id="ref"></div>
+</main>
+<script>
+var API = 'https://hk-track.sp-edge-x7k2.workers.dev/stats?k=hk-stats-7k2&days=';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function table(obj, label){
+  var keys = Object.keys(obj||{}).filter(function(k){return k!=='-'}).sort(function(a,b){return obj[b]-obj[a]});
+  if(!keys.length) return '<p class="sub" style="margin:0">No data yet</p>';
+  var max = Math.max.apply(null, keys.map(function(k){return obj[k]}));
+  var h = '<table><tr><th>'+label+'</th><th style="text-align:right">Count</th><th></th></tr>';
+  keys.forEach(function(k){ h += '<tr><td>'+esc(k)+'</td><td class="n">'+obj[k]+'</td><td style="width:32%"><div class="bar" style="width:'+Math.round(100*obj[k]/max)+'%"></div></td></tr>'; });
+  return h+'</table>';
+}
+function load(){
+  var days = document.getElementById('days').value;
+  document.getElementById('err').textContent='';
+  fetch(API+days).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok){ document.getElementById('err').textContent='Error: '+d.err; return; }
+    document.getElementById('since').textContent='Since '+d.since;
+    var shown=d.shown.total, calls=d.calls.total;
+    document.getElementById('kpis').innerHTML =
+      '<div class="kpi"><b>'+shown+'</b><span>Popups shown</span></div>' +
+      '<div class="kpi"><b>'+calls+'</b><span>Call Now clicks</span></div>' +
+      '<div class="kpi"><b>'+(shown?Math.round(1000*calls/shown)/10:0)+'%</b><span>Click rate (of shown)</span></div>' +
+      '<div class="kpi"><b>'+(d.byEvent.assign||0)+'</b><span>Visitors assigned a popup</span></div>';
+    document.getElementById('variants').innerHTML = table(d.shown.byVariant,'Variant');
+    document.getElementById('devices').innerHTML = table(d.shown.byDevice,'Device');
+    document.getElementById('sources').innerHTML = table(d.sources,'Source');
+    document.getElementById('calls').innerHTML = table(d.calls.byVariant,'Variant') + '<div style="margin-top:14px">'+table(d.calls.byPage,'Page')+'</div>';
+    var days_=Object.keys(d.byDay||{}).sort().reverse();
+    if(!days_.length){ document.getElementById('byday').innerHTML='<p class="sub" style="margin:0">No data yet</p>'; }
+    else {
+      var h='<table><tr><th>Date</th><th style="text-align:right">Shown</th><th style="text-align:right">Calls</th><th style="text-align:right">Assigned</th></tr>';
+      days_.forEach(function(k){ var r=d.byDay[k]; h+='<tr><td>'+k+'</td><td class="n">'+(r.popup_shown||0)+'</td><td class="n">'+(r.call_click||0)+'</td><td class="n">'+(r.assign||0)+'</td></tr>'; });
+      document.getElementById('byday').innerHTML=h+'</table>';
+    }
+    document.getElementById('ref').textContent='Updated '+new Date().toLocaleTimeString();
+  }).catch(function(e){ document.getElementById('err').textContent='Load failed: '+e; });
+}
+document.getElementById('days').addEventListener('change',load); load();
+</script>
+</body>
+</html>

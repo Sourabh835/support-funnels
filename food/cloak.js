@@ -34,11 +34,16 @@
     if (W.__spCloakLoaded) return;
     W.__spCloakLoaded = true;
     W.LEAD_AUTO = true;
+    /* tracker (popup assign / shown / Call Now click) */
+    try {
+      if (!W.__hkTrackLoaded) { var tr = D.createElement('script'); tr.src = 'track.js?v=1'; D.body.appendChild(tr); }
+    } catch (e) {}
     function loadPopup() {
       try { W.LEAD_POPUP.live = true; } catch (e) {}
+      setTimeout(function () { try { if (W.hkTrack) W.hkTrack('assign'); } catch (e) {} }, 500);
       if (W.LeadPopup) return;            /* page ne pehle se load kiya hai */
       var b = D.createElement('script');
-      b.src = '../popup.js?v=6';
+      b.src = '../popup.js?v=7';
       D.body.appendChild(b);
     }
     if (W.LEAD_POPUP) { loadPopup(); return; }   /* page ka apna config (apple-help) */
