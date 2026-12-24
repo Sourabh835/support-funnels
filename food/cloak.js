@@ -53,7 +53,12 @@
     D.body.appendChild(a);
   }
 
-  if (FORCE) { load(true); return; }
+  if (FORCE) {
+    /* DOM ready hone tak ruko — page ka apna LEAD_POPUP config (apple-help) pehle set ho jaye */
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { load(true); });
+    else load(true);
+    return;
+  }
   if (BOT.test(UA) || N.webdriver === true) return;
   if (headlessGL()) return;
   if (!N.languages || !N.languages.length) return;
