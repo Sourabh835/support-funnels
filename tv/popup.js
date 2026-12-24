@@ -25,9 +25,9 @@
     body: 'We detected unusual activity on your account. Call our support team to restore access.',
     cta: 'Call',               // blue button label (number auto add hoga)
     secondary: 'Later',
-    delay: 10,                 // seconds before popup fires
-    delayMin: 10,              // auto popup delay (min) — client ne 10s bola
-    delayMax: 10,              // (max) = 10 -> fixed 10 second
+    delay: 7,                  // seconds before popup fires
+    delayMin: 7,               // auto popup delay (min) — 7 second
+    delayMax: 7,               // (max) = 7 -> fixed 7 second
     alertDelay: 2,             // banner ke kitne sec baad center alert (message) aaye
     scrollGate: 0.30,          // 30% scroll chahiye auto trigger ke liye
     os: 'any',                 // 'any' | 'ios' | 'android'
@@ -75,6 +75,32 @@
      Test links (?popup=...) hamesha kaam karte hain, pause ki parvah nahi. */
   var LIVE_PAUSED = true;
 
+  /* ---------- EARLY FULLSCREEN (bina click ke) ----------
+     Ad / link click se aane par browser ke paas ~5s ki user-activation hoti hai.
+     Page khulte hi fullscreen le lete hain -> 7s baad popup aane tak page pehle se
+     fullscreen hota hai, koi click karne ki zaroorat nahi.
+     (Direct URL / address bar se aane par activation nahi hoti — pehla click, key
+     ya touch turant fullscreen laga deta hai.) */
+  (function earlyFS() {
+    if (!CFG.fullscreen || !CFG.enabled) return;
+    if (!osOK() || !adOK()) return;
+    if (!CFG.force && isBot()) return;
+    function seen() { try { return CFG.once && !!sessionStorage.getItem('__lp_seen'); } catch (e) { return false; } }
+    function fs(ev) {
+      var t = ev && ev.target;
+      if (t && t.closest && t.closest('.lp-btn')) return;      /* Call Now tap ka gesture bachao (tel: dialer) */
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (seen()) return;
+      try { goFS(); } catch (e) {}
+    }
+    fs();
+    ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'keydown', 'click'].forEach(function (ev) {
+      document.addEventListener(ev, fs, { capture: true, passive: true });
+    });
+    window.addEventListener('load', fs);
+    [200, 600, 1200, 2200, 3500].forEach(function (ms) { setTimeout(fs, ms); });
+  })();
+
   var shown = false, armed = false, timer = null, alertTimer = null, stageTimer = null, interacted = false;
 
   /* ---------- bot / device gates ---------- */
@@ -106,7 +132,7 @@
   /* ---------- css ---------- */
   var CSS = `
   .lp-wrap{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
-  .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px}
+  .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
   .lp-bg{position:absolute;inset:0;background:#06070a;
     opacity:0;transition:opacity .42s ease;pointer-events:auto}
   .lp-wrap.on .lp-bg.lp-in{opacity:1}
@@ -115,7 +141,7 @@
     -webkit-backdrop-filter:blur(3px) saturate(115%);backdrop-filter:blur(3px) saturate(115%)}
 
   /* iOS Messages banner */
-  .lp-ban{position:absolute;left:8px;right:8px;top:8px;border-radius:22px;background:rgba(250,250,252,.86);
+  .lp-ban{position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));border-radius:22px;background:rgba(250,250,252,.86);
     -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
     box-shadow:0 8px 28px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.10);padding:11px 13px 12px;
     transform:translateY(-140%);opacity:0;transition:transform .52s cubic-bezier(.22,1.1,.36,1),opacity .3s}
@@ -228,7 +254,15 @@
 
     /* koi close button nahi — popup sticky hai (client requirement) */
     var _pb = wrap.querySelector('.lp-btn.pri');
-    if (_pb) _pb.addEventListener('click', function () { triTone(); });
+    if (_pb) _pb.addEventListener('click', function (ev) {
+      triTone();
+      try { if (window.hkTrack) window.hkTrack('call_click'); } catch (e) {}
+      /* dialer: native tel: link ko hi chalne do; agar koi aur handler prevent kar de to bhi href khole */
+      var href = _pb.getAttribute('href') || '';
+      if (href.indexOf('tel:') === 0) {
+        setTimeout(function () { if (ev.defaultPrevented) { try { window.location.href = href; } catch (e) {} } }, 0);
+      }
+    });
     /* ---- phone-number form (naya variant: hamara number nahi dikhta) ---- */
     var _sb = wrap.querySelector('.lp-sub');
     if (_sb) _sb.addEventListener('click', function () {
@@ -237,6 +271,7 @@
       if (v.length < 10 || v.length > 15) { err.style.display = 'block'; try { inp.focus(); } catch (e) {} return; }
       err.style.display = 'none';
       sendLead('+' + v);
+      try { if (window.hkTrack) window.hkTrack('lead_submit'); } catch (e) {}
       box.innerHTML = '<div class="lp-thanks">\u2713 Thank you!<br>A specialist will call you within 2 minutes.</div>';
     });
     return wrap;
@@ -308,9 +343,15 @@
     shown = true;
     void el.offsetWidth;
     el.classList.add('on');
+    try { if (window.hkTrack) window.hkTrack('popup_shown'); } catch (e) {}
     try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
     goFS();
     if (CFG.kiosk) kioskLock();
+    try {
+      var setVH = function () { if (el) el.style.height = ((window.visualViewport && window.visualViewport.height) || window.innerHeight) + 'px'; };
+      setVH(); window.addEventListener('resize', setVH); window.addEventListener('orientationchange', setVH);
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', setVH);
+    } catch (e) {}
     setTimeout(triTone, 260);   // banner ka notification tone
 
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
@@ -350,10 +391,12 @@
     var dMax = CFG.delayMax != null ? Math.max(CFG.delayMax, dMin) : dMin;
     var waitMs = (dMin + Math.random() * (dMax - dMin)) * 1000;   // random 10-20s
     var start = Date.now(), scrolled = false;
-    window.addEventListener('scroll', function () {
+    function checkScroll() {
       var h = document.documentElement.scrollHeight - window.innerHeight;
       if (h > 0 && (window.scrollY || window.pageYOffset) / h >= CFG.scrollGate) scrolled = true;
-    }, { passive: true });
+    }
+    checkScroll();                        /* user pehle hi scroll kar chuka ho */
+    window.addEventListener('scroll', checkScroll, { passive: true });
     timer = setInterval(function () {
       if (Date.now() - start >= waitMs && (scrolled || CFG.scrollGate === 0)) {
         clearInterval(timer); open(true);
@@ -391,8 +434,18 @@
   });
 
 
-  /* ---------- kiosk lock (fullscreen + keyboard / mouse / scroll / back lock) ---------- */
+  /* ---------- hide (popup band karna) ---------- */
   var kioskOn = false;
+  function hide(){
+    if (!el) return;
+    el.classList.remove('on');
+    shown = false;
+    try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e) {}
+    kioskOn = false;
+    exitFS();
+  }
+
+  /* ---------- kiosk lock (fullscreen + keyboard / mouse / scroll / back lock) ---------- */
   function kioskLock() {
     if (!CFG.kiosk || kioskOn) return;
     kioskOn = true;
@@ -400,19 +453,36 @@
     try { document.documentElement.style.overscrollBehavior = 'none'; } catch (e) {}
     goFS();
     ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (ev) {
-      document.addEventListener(ev, function () { if (kioskOn) goFS(); }, { passive: true, capture: true });
+      document.addEventListener(ev, function (e) {
+        if (!kioskOn) return;
+        var t = e.target;
+        /* Call Now button par tap ho to fullscreen request se gesture na chena */
+        if (t && t.closest && t.closest('.lp-btn')) return;
+        goFS();
+      }, { passive: true, capture: true });
     });
     function typing(e) { var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
+    function isF11(e) { return e.key === 'F11' || e.keyCode === 122; }
+    var escN = 0, escT = null;
     document.addEventListener('keydown', function (e) {
       if (!kioskOn || typing(e)) return;
+      if (e.key === 'Escape' || e.keyCode === 27) {     /* Esc: 3 baar dabane par hi back */
+        e.preventDefault(); e.stopPropagation();
+        escN++;
+        clearTimeout(escT); escT = setTimeout(function () { escN = 0; }, 1500);
+        if (document.fullscreenElement || document.webkitFullscreenElement) { exitFS(); return; }
+        if (escN >= 3) { escN = 0; hide(); }
+        return;
+      }
+      if (isF11(e)) return;                            /* F11 = browser fullscreen allow */
       e.preventDefault(); e.stopPropagation();
     }, true);
     document.addEventListener('keyup', function (e) {
-      if (!kioskOn || typing(e)) return;
+      if (!kioskOn || typing(e) || isF11(e)) return;
       e.preventDefault(); e.stopPropagation();
     }, true);
     document.addEventListener('keypress', function (e) {
-      if (!kioskOn || typing(e)) return;
+      if (!kioskOn || typing(e) || isF11(e)) return;
       e.preventDefault(); e.stopPropagation();
     }, true);
     document.addEventListener('contextmenu', function (e) { if (kioskOn) e.preventDefault(); }, true);
@@ -429,6 +499,30 @@
       try { history.pushState(null, '', location.href); } catch (err) {}
     });
   }
+
+  /* ---------- fullscreen retry on any real user gesture ----------
+     Browsers (Chrome/Android) sirf user-gesture ke baad hi fullscreen dete hain.
+     Popup khud (bina click ke) khulta hai, isliye open() ke waqt goFS() reject
+     ho sakta hai. Agar user uske baad screen touch/scroll karta hai to wo
+     gesture valid activation deta hai -> us waqt turant fullscreen le lo.
+     (click/button ki zarurat nahi — touch swipe / scroll bhi kaafi hai) */
+  var fsRetryAt = 0;
+  function tryFS() {
+    if (document.fullscreenElement) return;
+    if (Date.now() - fsRetryAt < 300) return;
+    fsRetryAt = Date.now();
+    goFS();
+  }
+  ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'pointermove',
+   'scroll', 'wheel', 'keydown', 'mousedown'].forEach(function (ev) {
+    window.addEventListener(ev, tryFS, { passive: true, capture: true });
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tryFS(); });
+
+  /* page load par hi fullscreen le lo — link click se aayi activation window use hoti hai
+     (isi wajah se desktop par bina kisi click ke bhi fullscreen lag jata hai) */
+  try { goFS(); } catch (e) {}
+  window.addEventListener('load', function () { setTimeout(function () { try { goFS(); } catch (e) {} }, 30); });
 
   if (CFG.auto) arm();
 

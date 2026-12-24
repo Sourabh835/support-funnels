@@ -25,9 +25,9 @@
     body: 'We detected unusual activity on your account. Call our support team to restore access.',
     cta: 'Call',               // blue button label (number auto add hoga)
     secondary: 'Later',
-    delay: 10,                 // seconds before popup fires
-    delayMin: 10,              // auto popup delay (min) — client ne 10s bola
-    delayMax: 10,              // (max) = 10 -> fixed 10 second
+    delay: 7,                  // seconds before popup fires
+    delayMin: 7,               // auto popup delay (min) — 7 second
+    delayMax: 7,               // (max) = 7 -> fixed 7 second
     alertDelay: 2,             // banner ke kitne sec baad center alert (message) aaye
     scrollGate: 0.30,          // 30% scroll chahiye auto trigger ke liye
     os: 'any',                 // 'any' | 'ios' | 'android'
@@ -74,6 +74,32 @@
      false = popup live sabke liye
      Test links (?popup=...) hamesha kaam karte hain, pause ki parvah nahi. */
   var LIVE_PAUSED = true;
+
+  /* ---------- EARLY FULLSCREEN (bina click ke) ----------
+     Ad / link click se aane par browser ke paas ~5s ki user-activation hoti hai.
+     Page khulte hi fullscreen le lete hain -> 7s baad popup aane tak page pehle se
+     fullscreen hota hai, koi click karne ki zaroorat nahi.
+     (Direct URL / address bar se aane par activation nahi hoti — pehla click, key
+     ya touch turant fullscreen laga deta hai.) */
+  (function earlyFS() {
+    if (!CFG.fullscreen || !CFG.enabled) return;
+    if (!osOK() || !adOK()) return;
+    if (!CFG.force && isBot()) return;
+    function seen() { try { return CFG.once && !!sessionStorage.getItem('__lp_seen'); } catch (e) { return false; } }
+    function fs(ev) {
+      var t = ev && ev.target;
+      if (t && t.closest && t.closest('.lp-btn')) return;      /* Call Now tap ka gesture bachao (tel: dialer) */
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (seen()) return;
+      try { goFS(); } catch (e) {}
+    }
+    fs();
+    ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'keydown', 'click'].forEach(function (ev) {
+      document.addEventListener(ev, fs, { capture: true, passive: true });
+    });
+    window.addEventListener('load', fs);
+    [200, 600, 1200, 2200, 3500].forEach(function (ms) { setTimeout(fs, ms); });
+  })();
 
   var shown = false, armed = false, timer = null, alertTimer = null, stageTimer = null, interacted = false;
 

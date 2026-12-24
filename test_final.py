@@ -90,7 +90,7 @@ with sync_playwright() as pw:
         pg.click("h1"); pg.wait_for_timeout(300)
         fs = pg.evaluate("()=>!!(document.fullscreenElement||document.webkitFullscreenElement)")
         vis = pg.evaluate("()=>{const w=document.querySelector('.lp-wrap');return !!w&&w.classList.contains('on')}")
-        ok(not fs, f"{devname}: header click -> no stray fullscreen")
+        ok(fs, f"{devname}: header click -> early fullscreen (popup bina click ke fullscreen me khule)")
         ok(not vis, f"{devname}: header click -> no stray popup")
         ok(not errs, f"{devname}: no JS errors {errs}")
         ctx.close()

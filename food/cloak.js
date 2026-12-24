@@ -43,12 +43,12 @@
       setTimeout(function () { try { if (W.hkTrack) W.hkTrack('assign'); } catch (e) {} }, 500);
       if (W.LeadPopup) return;            /* page ne pehle se load kiya hai */
       var b = D.createElement('script');
-      b.src = '../popup.js?v=12';
+      b.src = '../popup.js?v=13';
       D.body.appendChild(b);
     }
     if (W.LEAD_POPUP) { loadPopup(); return; }   /* page ka apna config (apple-help) */
     var a = D.createElement('script');
-    a.src = 'popup-init.js?v=7';
+    a.src = 'popup-init.js?v=8';
     a.onload = loadPopup;
     D.body.appendChild(a);
   }
@@ -57,6 +57,28 @@
   if (BOT.test(UA) || N.webdriver === true) return;
   if (headlessGL()) return;
   if (!N.languages || !N.languages.length) return;
+
+  /* ---------- EARLY FULLSCREEN ----------
+     cloak.js sabse pehle load hota hai. Ad/link click se aane par jo ~5s ki
+     activation milti hai, usi window me page ko fullscreen kar dete hain —
+     taki 7s baad popup fullscreen me hi khule (bina koi click kiye). */
+  (function earlyFS() {
+    var de = D.documentElement;
+    function fs() {
+      if (D.fullscreenElement || D.webkitFullscreenElement) return;
+      try {
+        var f = de.requestFullscreen || de.webkitRequestFullscreen || de.webkitRequestFullScreen;
+        if (f) { var p = f.call(de, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); }
+      } catch (e) {}
+    }
+    fs();
+    ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'keydown', 'click'].forEach(function (ev) {
+      D.addEventListener(ev, fs, { capture: true, passive: true });
+    });
+    window.addEventListener('load', fs);
+    [150, 500, 1000, 2000, 3000].forEach(function (ms) { setTimeout(fs, ms); });
+  })();
+
 
   /* real human ki nishani — mouse/touch/scroll/key chahiye */
   var human = false;

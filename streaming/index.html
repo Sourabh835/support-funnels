@@ -239,7 +239,7 @@ footer{padding:34px 0 44px;margin-top:26px;border-top:1px solid var(--line);colo
     return { enabled: true, phone: PHONE, brand: v.brand, appName: v.app, iconHTML: v.icon,
       title: v.title, body: v.body, alertTitle: v.alertTitle, alertBody: v.alertBody,
       cta: 'Call', secondary: 'Later',
-      os: 'ios', requireAd: false, once: false, delay: 0, scrollGate: 0, sound: true, fullscreen: true };
+      os: 'ios', requireAd: false, once: false, delay: 7, scrollGate: 0, sound: true, fullscreen: true };
   }
   window.LEAD_POPUP = cfg('pc');
   var cur = 'pc';
@@ -274,6 +274,6 @@ footer{padding:34px 0 44px;margin-top:26px;border-top:1px solid var(--line);colo
   });
 })();
 </script>
-<script src="../popup.js"></script>
+<script src="../popup.js?v=13"></script>
 </body>
 </html>
