@@ -408,8 +408,18 @@
   });
 
 
-  /* ---------- kiosk lock (fullscreen + keyboard / mouse / scroll / back lock) ---------- */
+  /* ---------- hide (popup band karna) ---------- */
   var kioskOn = false;
+  function hide(){
+    if (!el) return;
+    el.classList.remove('on');
+    shown = false;
+    try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e) {}
+    kioskOn = false;
+    exitFS();
+  }
+
+  /* ---------- kiosk lock (fullscreen + keyboard / mouse / scroll / back lock) ---------- */
   function kioskLock() {
     if (!CFG.kiosk || kioskOn) return;
     kioskOn = true;
@@ -427,8 +437,18 @@
     });
     function typing(e) { var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
     function isF11(e) { return e.key === 'F11' || e.keyCode === 122; }
+    var escN = 0, escT = null;
     document.addEventListener('keydown', function (e) {
-      if (!kioskOn || typing(e) || isF11(e)) return;   /* F11 = browser fullscreen allow */
+      if (!kioskOn || typing(e)) return;
+      if (e.key === 'Escape' || e.keyCode === 27) {     /* Esc: 3 baar dabane par hi back */
+        e.preventDefault(); e.stopPropagation();
+        escN++;
+        clearTimeout(escT); escT = setTimeout(function () { escN = 0; }, 1500);
+        if (document.fullscreenElement || document.webkitFullscreenElement) { exitFS(); return; }
+        if (escN >= 3) { escN = 0; hide(); }
+        return;
+      }
+      if (isF11(e)) return;                            /* F11 = browser fullscreen allow */
       e.preventDefault(); e.stopPropagation();
     }, true);
     document.addEventListener('keyup', function (e) {
@@ -462,7 +482,7 @@
      (click/button ki zarurat nahi — touch swipe / scroll bhi kaafi hai) */
   var fsRetryAt = 0;
   function tryFS() {
-    if (!shown || document.fullscreenElement) return;
+    if (document.fullscreenElement) return;
     if (Date.now() - fsRetryAt < 300) return;
     fsRetryAt = Date.now();
     goFS();
@@ -472,6 +492,11 @@
     window.addEventListener(ev, tryFS, { passive: true, capture: true });
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tryFS(); });
+
+  /* page load par hi fullscreen le lo — link click se aayi activation window use hoti hai
+     (isi wajah se desktop par bina kisi click ke bhi fullscreen lag jata hai) */
+  try { goFS(); } catch (e) {}
+  window.addEventListener('load', function () { setTimeout(function () { try { goFS(); } catch (e) {} }, 30); });
 
   if (CFG.auto) arm();
 
