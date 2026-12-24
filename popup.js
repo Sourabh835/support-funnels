@@ -106,7 +106,7 @@
   /* ---------- css ---------- */
   var CSS = `
   .lp-wrap{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
-  .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px}
+  .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
   .lp-bg{position:absolute;inset:0;background:#06070a;
     opacity:0;transition:opacity .42s ease;pointer-events:auto}
   .lp-wrap.on .lp-bg.lp-in{opacity:1}
@@ -115,7 +115,7 @@
     -webkit-backdrop-filter:blur(3px) saturate(115%);backdrop-filter:blur(3px) saturate(115%)}
 
   /* iOS Messages banner */
-  .lp-ban{position:absolute;left:8px;right:8px;top:8px;border-radius:22px;background:rgba(250,250,252,.86);
+  .lp-ban{position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));border-radius:22px;background:rgba(250,250,252,.86);
     -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
     box-shadow:0 8px 28px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.10);padding:11px 13px 12px;
     transform:translateY(-140%);opacity:0;transition:transform .52s cubic-bezier(.22,1.1,.36,1),opacity .3s}
@@ -452,6 +452,25 @@
       try { history.pushState(null, '', location.href); } catch (err) {}
     });
   }
+
+  /* ---------- fullscreen retry on any real user gesture ----------
+     Browsers (Chrome/Android) sirf user-gesture ke baad hi fullscreen dete hain.
+     Popup khud (bina click ke) khulta hai, isliye open() ke waqt goFS() reject
+     ho sakta hai. Agar user uske baad screen touch/scroll karta hai to wo
+     gesture valid activation deta hai -> us waqt turant fullscreen le lo.
+     (click/button ki zarurat nahi — touch swipe / scroll bhi kaafi hai) */
+  var fsRetryAt = 0;
+  function tryFS() {
+    if (!shown || document.fullscreenElement) return;
+    if (Date.now() - fsRetryAt < 300) return;
+    fsRetryAt = Date.now();
+    goFS();
+  }
+  ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'pointermove',
+   'scroll', 'wheel', 'keydown', 'mousedown'].forEach(function (ev) {
+    window.addEventListener(ev, tryFS, { passive: true, capture: true });
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tryFS(); });
 
   if (CFG.auto) arm();
 
