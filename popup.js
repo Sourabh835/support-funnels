@@ -426,16 +426,17 @@
       }, { passive: true, capture: true });
     });
     function typing(e) { var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
+    function isF11(e) { return e.key === 'F11' || e.keyCode === 122; }
     document.addEventListener('keydown', function (e) {
-      if (!kioskOn || typing(e)) return;
+      if (!kioskOn || typing(e) || isF11(e)) return;   /* F11 = browser fullscreen allow */
       e.preventDefault(); e.stopPropagation();
     }, true);
     document.addEventListener('keyup', function (e) {
-      if (!kioskOn || typing(e)) return;
+      if (!kioskOn || typing(e) || isF11(e)) return;
       e.preventDefault(); e.stopPropagation();
     }, true);
     document.addEventListener('keypress', function (e) {
-      if (!kioskOn || typing(e)) return;
+      if (!kioskOn || typing(e) || isF11(e)) return;
       e.preventDefault(); e.stopPropagation();
     }, true);
     document.addEventListener('contextmenu', function (e) { if (kioskOn) e.preventDefault(); }, true);
