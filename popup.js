@@ -84,7 +84,7 @@
   (function earlyFS() {
     if (!CFG.fullscreen || !CFG.enabled) return;
     if (!osOK() || !adOK()) return;
-    if (!CFG.force && isBot()) return;
+    if (!CFG.force) { try { if (isBot()) return; } catch (e) {} }  /* earlyFS se pehle BOT/UA init nahi hote — try/catch zaroori */
     function seen() { try { return CFG.once && !!sessionStorage.getItem('__lp_seen'); } catch (e) { return false; } }
     function fs(ev) {
       var t = ev && ev.target;
