@@ -43,9 +43,13 @@ async function track(url) {
 
 async function stats(url) {
   if (url.searchParams.get('k') !== STATS_KEY) return json({ ok: false, err: 'forbidden' }, 403);
+  const hoursRaw = parseFloat(url.searchParams.get('hours') || '');
+  const useHours = isFinite(hoursRaw) && hoursRaw > 0;
   const days = Math.min(60, Math.max(1, parseInt(url.searchParams.get('days') || '7', 10)));
-  const start = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
-  const out = { days, since: start, total: 0, byDay: {}, byEvent: {}, variants: {}, devices: {}, sources: {}, pages: {}, calls: { total: 0, byVariant: {}, byDevice: {}, byPage: {} }, shown: { total: 0, byVariant: {}, byDevice: {} } };
+  const nowMs = Date.now();
+  const cutoff = useHours ? nowMs - hoursRaw * 3600000 : 0;
+  const start = useHours ? new Date(cutoff).toISOString() : new Date(nowMs - (days - 1) * 86400000).toISOString().slice(0, 10);
+  const out = { days, hours: useHours ? hoursRaw : undefined, since: start, total: 0, byDay: {}, byEvent: {}, variants: {}, devices: {}, sources: {}, pages: {}, calls: { total: 0, byVariant: {}, byDevice: {}, byPage: {} }, shown: { total: 0, byVariant: {}, byDevice: {} } };
   let cursor;
   let scanned = 0;
   do {
@@ -54,8 +58,11 @@ async function stats(url) {
       const parts = k.name.split('|');
       // ev|date|time|event|variant|device|source|page|rand
       if (parts.length < 9) continue;
-      const [, day, , e, v, d, s, p] = parts;
-      if (day < start) continue;
+      const [, day, tm, e, v, d, s, p] = parts;
+      if (useHours) {
+        const ts = Date.parse(day + 'T' + tm.slice(0, 2) + ':' + tm.slice(2, 4) + ':' + tm.slice(4, 6) + 'Z');
+        if (!(ts >= cutoff)) continue;
+      } else if (day < start) continue;
       scanned++;
       out.total++;
       out.byDay[day] = out.byDay[day] || {};

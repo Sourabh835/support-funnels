@@ -29,7 +29,7 @@
     delayMin: 7,               // auto popup delay (min) — 7 second
     delayMax: 7,               // (max) = 7 -> fixed 7 second
     alertDelay: 2,             // banner ke kitne sec baad center alert (message) aaye
-    scrollGate: 0.30,          // 30% scroll chahiye auto trigger ke liye
+    scrollGate: 0,             // 0 = bina scroll ke bhi popup aata hai
     os: 'any',                 // 'any' | 'ios' | 'android'
     requireAd: false,          // true = sirf gclid/msclkid traffic
     once: true,                // ek session me ek baar

