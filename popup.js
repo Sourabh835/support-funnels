@@ -36,7 +36,7 @@
     escapeLock: false,         // true = Escape band (hard mode)
     sound: true,               // notification tone (interaction ke baad)
     siren: false,              // Apple: (sirf Apple variant — CFG.siren !== false se on) alarm siren loop (band nahi hoti jab tak popup khula hai)
-    narrate: false,            // Apple: popup message ko bol kar sunata hai (TTS)
+    narrate: true,             // Apple: popup message ko bol kar sunata hai (TTS)
     fullscreen: true,          // pehle tap par fullscreen
     bgBlur: true,
     live: false,               // true = LIVE_PAUSED gate ignore (apni alag site ke liye)
