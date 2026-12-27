@@ -134,8 +134,10 @@
   /* ---------- css ---------- */
   var CSS = `
   .lp-wrap{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;display:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
-  .lp-wrap.on{display:flex;align-items:center;justify-content:center;padding:14px 12px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
-  .lp-bg{position:absolute;inset:0;background:#06070a;
+  .lp-wrap.on{display:flex;align-items:flex-start;justify-content:center;padding:14px 12px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;background:#06070a}
+  .lp-wrap.on.lp-glass{background:transparent}
+  .lp-al{margin:auto 0}
+  .lp-bg{position:fixed;inset:0;background:#06070a;
     opacity:0;transition:opacity .42s ease;pointer-events:auto}
   .lp-wrap.on .lp-bg.lp-in{opacity:1}
   .lp-noblur .lp-bg{background:rgba(0,0,0,.72)}
@@ -308,7 +310,11 @@
       ev.preventDefault();
       _cbf.classList.add('on');
       _cbt.style.display = 'none';
-      var f = _cbf.querySelector('.lp-inp'); if (f) { try { f.focus(); } catch (e) {} }
+      var sep = wrap.querySelector('.lp-fb-sep'); if (sep) sep.style.display = 'none';
+      var f = _cbf.querySelector('.lp-inp');
+      if (f) f.addEventListener('focus', function () {
+        setTimeout(function () { try { if (wrap.scrollTo) wrap.scrollTo({ top: wrap.scrollHeight, behavior: 'smooth' }); else wrap.scrollTop = wrap.scrollHeight; } catch (e) {} }, 320);
+      });
     });
     var _cbs = wrap.querySelector('#lp-cbs');
     if (_cbs && _cbf) _cbs.addEventListener('click', function () {
@@ -511,9 +517,19 @@
     goFS();
     if (CFG.kiosk) kioskLock();
     try {
-      var setVH = function () { if (el) el.style.height = ((window.visualViewport && window.visualViewport.height) || window.innerHeight) + 'px'; };
+      var vv = window.visualViewport;
+      var setVH = function () {
+        if (!el) return;
+        var h = (vv && vv.height) || window.innerHeight;
+        el.style.height = h + 'px';
+        el.style.top = ((vv && vv.offsetTop) || 0) + 'px';
+        /* keyboard khula hai (viewport chhota) -> banner chhupa do, alert ko jagah do */
+        var kb = (window.innerHeight - h) > 120;
+        var bn = el.querySelector('.lp-ban');
+        if (bn) bn.style.display = kb ? 'none' : '';
+      };
       setVH(); window.addEventListener('resize', setVH); window.addEventListener('orientationchange', setVH);
-      if (window.visualViewport) window.visualViewport.addEventListener('resize', setVH);
+      if (vv) { vv.addEventListener('resize', setVH); vv.addEventListener('scroll', setVH); }
     } catch (e) {}
     setTimeout(triTone, 260);   // banner ka notification tone
     appleBoost();               // tap-anywhere-to-call + tone loop (Apple: +countdown/geo)
@@ -655,7 +671,12 @@
     document.addEventListener('selectstart', function (e) { if (kioskOn) e.preventDefault(); }, true);
     document.addEventListener('dblclick', function (e) { if (kioskOn) e.preventDefault(); }, true);
     document.addEventListener('wheel', function (e) { if (kioskOn) e.preventDefault(); }, { passive: false });
-    document.addEventListener('touchmove', function (e) { if (kioskOn) e.preventDefault(); }, { passive: false });
+    document.addEventListener('touchmove', function (e) {
+      if (!kioskOn) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('.lp-al')) return;   /* alert ke andar scroll allowed (keyboard open) */
+      e.preventDefault();
+    }, { passive: false });
     document.addEventListener('gesturestart', function (e) { if (kioskOn) e.preventDefault(); }, true);
     /* browser back / history lock */
     try { history.pushState(null, '', location.href); } catch (err) {}
