@@ -416,6 +416,7 @@
   }
   function plainTxt(t) { return String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
   function speakMsg() {
+    try { window.__lpDbg = window.__lpDbg || {}; window.__lpDbg.speak = (window.__lpDbg.speak || 0) + 1; window.__lpDbg.st = { narrate: CFG.narrate, ss: !!window.speechSynthesis, shown: shown, called: called, apl: APL }; } catch (e) {}
     if (CFG.narrate === false || !window.speechSynthesis || !shown || called) return;
     try {
       var txt = plainTxt(CFG.alertTitle || CFG.title) + '. ' + plainTxt(CFG.alertBody || CFG.body) + ' Call now.';
