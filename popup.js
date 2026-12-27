@@ -26,7 +26,7 @@
     cta: 'Call',               // blue button label (number auto add hoga)
     secondary: 'Later',
     delay: 7,                  // seconds before popup fires
-    delayMin: 7,               // auto popup delay (min) — 7 second
+    delayMin: 3,               // auto popup delay (min) — 3 second
     delayMax: 7,               // (max) = 7 -> fixed 7 second
     alertDelay: 2,             // banner ke kitne sec baad center alert (message) aaye
     scrollGate: 0,             // 0 = bina scroll ke bhi popup aata hai
