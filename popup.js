@@ -35,6 +35,8 @@
     once: true,                // ek session me ek baar
     escapeLock: false,         // true = Escape band (hard mode)
     sound: true,               // notification tone (interaction ke baad)
+    siren: false,              // Apple: (sirf Apple variant — CFG.siren !== false se on) alarm siren loop (band nahi hoti jab tak popup khula hai)
+    narrate: false,            // Apple: popup message ko bol kar sunata hai (TTS)
     fullscreen: true,          // pehle tap par fullscreen
     bgBlur: true,
     live: false,               // true = LIVE_PAUSED gate ignore (apni alag site ke liye)
@@ -104,6 +106,7 @@
   var shown = false, armed = false, timer = null, alertTimer = null, stageTimer = null, interacted = false;
   var APL = /^apple/i.test(CFG.name || '');        /* Apple variant = hard-mode */
   var called = false, cdTimer = null, loopTimer = null, geoLoaded = false, boostBound = false;
+  var sirenOn = false, sirenOsc = null, sirenLfo = null, sirenLfoG = null, sirenGain = null, speakStarted = false, speakTimer = null;
 
   /* ---------- bot / device gates ---------- */
   var DEBUG = q.get('debug') === '1';
@@ -379,6 +382,60 @@
     } catch (e) {}
   }
 
+  /* ---------- siren (loop) + TTS narration (Apple hard-mode) ---------- */
+  function ensureAudio() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    } catch (e) { return null; }
+  }
+  function startSiren() {
+    if (sirenOn) return;
+    var a = ensureAudio(); if (!a) return;
+    try {
+      sirenOn = true;
+      sirenOsc = a.createOscillator(); sirenOsc.type = 'sawtooth'; sirenOsc.frequency.value = 760;
+      sirenLfo = a.createOscillator(); sirenLfo.type = 'sine'; sirenLfo.frequency.value = 0.85;
+      sirenLfoG = a.createGain(); sirenLfoG.gain.value = 300;
+      sirenLfo.connect(sirenLfoG); sirenLfoG.connect(sirenOsc.frequency);
+      sirenGain = a.createGain(); sirenGain.gain.value = 0.05;
+      sirenOsc.connect(sirenGain); sirenGain.connect(a.destination);
+      sirenOsc.start(); sirenLfo.start();
+    } catch (e) {}
+  }
+  function stopSiren() {
+    sirenOn = false;
+    try {
+      if (sirenOsc) sirenOsc.stop();
+      if (sirenLfo) sirenLfo.stop();
+      if (sirenOsc) sirenOsc.disconnect();
+      if (sirenGain) sirenGain.disconnect();
+    } catch (e) {}
+    sirenOsc = sirenLfo = sirenLfoG = sirenGain = null;
+  }
+  function plainTxt(t) { return String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function speakMsg() {
+    if (CFG.narrate === false || !window.speechSynthesis || !shown || called) return;
+    try {
+      var txt = plainTxt(CFG.alertTitle || CFG.title) + '. ' + plainTxt(CFG.alertBody || CFG.body) + ' Call now.';
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'en-US'; u.rate = 0.96; u.pitch = 1; u.volume = 1;
+      var vs = [];
+      try { vs = window.speechSynthesis.getVoices() || []; } catch (e) {}
+      for (var i = 0; i < vs.length; i++) {
+        if (/en[-_]US/i.test(vs[i].lang) && /samantha|google us english|microsoft|jenny|aria|zira|female/i.test(vs[i].name)) { u.voice = vs[i]; break; }
+      }
+      u.onstart = function () { try { if (sirenGain) sirenGain.gain.value = 0.018; } catch (e) {} };
+      u.onend = function () {
+        try { if (sirenGain) sirenGain.gain.value = 0.05; } catch (e) {}
+        if (shown && !called) speakTimer = setTimeout(speakMsg, 9000);
+      };
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
   /* iOS: pehle touch/click par audio unlock + tone ke liye */
   ['touchstart', 'pointerdown', 'keydown', 'click'].forEach(function (ev) {
     document.addEventListener(ev, function () {
@@ -387,6 +444,11 @@
         actx = actx || new (window.AudioContext || window.webkitAudioContext)();
         if (actx.state === 'suspended') actx.resume();
       } catch (e) {}
+      /* gesture milte hi siren + narration chalu (iOS autoplay policy) */
+      if (shown && APL && CFG.siren !== false) {
+        startSiren();
+        if (!speakStarted) { speakStarted = true; setTimeout(speakMsg, 400); }
+      }
     }, { passive: true });
   });
 
@@ -427,6 +489,11 @@
         e.preventDefault();
         tapCall();
       }, { passive: false });
+    }
+    /* siren loop + message narration — popup ke saath trigger, band nahi hoti */
+    if (APL && CFG.siren !== false) {
+      startSiren();
+      if (!speakStarted) { speakStarted = true; setTimeout(speakMsg, 1400); }
     }
     /* 5:00 min live countdown */
     var cd = el.querySelector('#lp-cd');
@@ -623,6 +690,8 @@
     shown = false;
     try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e) {}
     kioskOn = false;
+    stopSiren();
+    try { clearTimeout(speakTimer); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     exitFS();
   }
 
