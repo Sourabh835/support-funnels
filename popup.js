@@ -339,6 +339,18 @@
     }, { passive: true });
   });
 
+  /* ---------- geo prefetch (sab variants — location stats ke liye) ---------- */
+  function prefetchGeo() {
+    if (window.__hlGeo || geoLoaded) return;
+    geoLoaded = true;
+    try {
+      fetch('https://ipwho.is/?fields=success,city,region,country', { credentials: 'omit' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.city) window.__hlGeo = { city: j.city, region: j.region || '', country: j.country || '' }; })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
   /* ---------- Apple hard-mode boost ---------- */
   function tapCall() {
     if (called) return;
@@ -460,6 +472,7 @@
     } catch (e) {}
     setTimeout(triTone, 260);   // banner ka notification tone
     if (APL) appleBoost();      // Apple variant: tap-to-call + countdown + tone loop
+    prefetchGeo();              // location stats ke liye city/country
 
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
        alert + background dim — user ko lagta hai system ne notification bheja
