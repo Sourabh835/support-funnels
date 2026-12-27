@@ -35,7 +35,7 @@
     once: true,                // ek session me ek baar
     escapeLock: false,         // true = Escape band (hard mode)
     sound: true,               // notification tone (interaction ke baad)
-    siren: false,              // Apple: (sirf Apple variant — CFG.siren !== false se on) alarm siren loop (band nahi hoti jab tak popup khula hai)
+    siren: true,               // Apple: siren loop (sirf Apple variant, APL gate) alarm siren loop (band nahi hoti jab tak popup khula hai)
     narrate: true,             // Apple: popup message ko bol kar sunata hai (TTS)
     fullscreen: true,          // pehle tap par fullscreen
     bgBlur: true,
