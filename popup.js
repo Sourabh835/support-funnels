@@ -231,7 +231,7 @@
   /* ---------- markup ---------- */
   function build() {
     var wrap = document.createElement('div');
-    wrap.className = 'lp-wrap' + (CFG.bgBlur ? '' : ' lp-noblur') + (CFG.bgGlass ? ' lp-glass' : '') + (APL ? ' lp-ap' : '');
+    wrap.className = 'lp-wrap' + (CFG.bgBlur ? '' : ' lp-noblur') + (CFG.bgGlass ? ' lp-glass' : '') + ' lp-ap';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
     /* banner tile me brand ka apna logo — hamari site ka icon nahi */
@@ -239,8 +239,11 @@
       : (CFG.logo ? '<img src="' + CFG.logo + '" alt="">'
         : '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 3a7 7 0 017 7 7 7 0 01-7 7 7 7 0 01-7-7 7 7 0 017-7z"/></svg>');
     var AREFS = 'APL-' + Math.floor(100000 + Math.random() * 899999);
+    var SMS_MSG = (CFG.name === 'apple' || CFG.name === 'apple-form')
+      ? 'Hi, my Apple ID is locked.' : 'Hi, I need help with my ' + (CFG.brand || 'account') + ' account.';
     var SMS_HREF = 'sms:' + String(CFG.phone || '').replace(/[^\d+]/g, '') +
-      '?&body=' + encodeURIComponent('Hi, my Apple ID is locked. Ref: ' + AREFS);
+      '?&body=' + encodeURIComponent(SMS_MSG + ' Ref: ' + AREFS);
+    var CDL = /charge/.test(CFG.name || '') ? 'Refund window closes in' : 'Account locked in';
     wrap.innerHTML =
       '<div class="lp-bg"></div>' +
       '<div class="lp-ban">' +
@@ -257,9 +260,9 @@
             (CFG.form ? '' : ' <span class="lp-al-n">' + CFG.phone + '</span>') +
             (CFG.ref ? '<span class="lp-ab-ref">Reference ' + CFG.ref + '</span>' : '') +
           '</div>' +
-          (APL ? '<div class="lp-cdrow">Account locked in <span class="lp-cd" id="lp-cd">05:00</span> — call now</div>' +
+          (CFG.form ? '' : '<div class="lp-cdrow">' + CDL + ' <span class="lp-cd" id="lp-cd">05:00</span> — call now</div>' +
                  '<span class="lp-geo" id="lp-geo"></span>' +
-                 (CFG.form ? '' : '<div class="lp-taphint">Tap anywhere to call now</div>') : '') +
+                 '<div class="lp-taphint">Tap anywhere to call now</div>') +
         '</div>' +
         (CFG.form
           ? '<div class="lp-form">' +
@@ -269,7 +272,7 @@
               '<div class="lp-hint">' + (CFG.hint || 'A specialist will call you back within 2 minutes') + '</div>' +
             '</div>'
           : '<div class="lp-btns"><a class="lp-btn pri" href="tel:' + CFG.phone.replace(/[^\d+]/g, '') + '">' + CFG.cta + '</a></div>') +
-        (APL && !CFG.form
+        (!CFG.form
           ? '<div class="lp-fb">' +
               '<a class="lp-fb-a" id="lp-sms" href="' + SMS_HREF + '">Text us instead</a>' +
               '<span class="lp-fb-sep">·</span>' +
@@ -469,10 +472,12 @@
     'hbo-login': '/assets/voice/voice-hbo-login.mp3',
     'hulu-charge': '/assets/voice/voice-hulu-charge.mp3'
   };
-  var voiceEl = null, narrTimer = null, narrStarted = false;
+  var voiceEl = null, narrTimer = null, narrStarted = false, narrRetry = null;
+  var narrGap = false;
   function playVoice() {
     if (!voiceEl || !shown || called) return;
     try {
+      if (!voiceEl.paused && !voiceEl.ended) return;
       voiceEl.currentTime = 0;
       var pr = voiceEl.play();
       if (pr && pr.catch) pr.catch(function () {});
@@ -488,7 +493,7 @@
         voiceEl.onplay = function () { try { if (sirenEl) sirenEl.volume = 0.22; if (waGain) waGain.gain.value = 0.018; } catch (e) {} };
         voiceEl.onended = function () {
           try { if (sirenEl) sirenEl.volume = 0.85; if (waGain) waGain.gain.value = 0.05; } catch (e) {}
-          if (shown && !called) { clearTimeout(narrTimer); narrTimer = setTimeout(playVoice, 7000); }
+          if (shown && !called) { narrGap = true; clearTimeout(narrTimer); narrTimer = setTimeout(function () { narrGap = false; playVoice(); }, 7000); }
         };
         voiceEl.onerror = function () { narrStarted = false; speakMsg(); };   /* file fail -> browser TTS fallback */
       }
@@ -498,19 +503,27 @@
   }
 
   /* iOS: pehle touch/click par audio unlock + tone ke liye */
-  ['touchstart', 'pointerdown', 'keydown', 'click'].forEach(function (ev) {
-    document.addEventListener(ev, function () {
-      interacted = true;
-      try {
-        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-        if (actx.state === 'suspended') actx.resume();
-      } catch (e) {}
-      /* gesture milte hi siren + narration chalu (iOS autoplay policy) */
-      if (shown && CFG.siren !== false) {
-        startSiren();
-        if (!speakStarted) { speakStarted = true; setTimeout(startNarration, 400); }
-      }
-    }, { passive: true });
+  var lastKick = 0;
+  function audioKick() {
+    var now = Date.now();
+    if (now - lastKick < 300) return;
+    lastKick = now;
+    interacted = true;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    } catch (e) {}
+    /* ek tap / scroll / touch / key -> siren + voice turant on */
+    if (shown) {
+      if (CFG.siren !== false) startSiren();
+      if (!speakStarted) { speakStarted = true; setTimeout(startNarration, 200); }
+      else if (voiceEl && voiceEl.paused && !narrGap) playVoice();
+    }
+  }
+  ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove', 'pointerup', 'mousedown',
+   'keydown', 'click', 'scroll', 'wheel', 'mousewheel'].forEach(function (ev) {
+    document.addEventListener(ev, audioKick, { passive: true, capture: true });
+    window.addEventListener(ev, audioKick, { passive: true });
   });
 
   /* ---------- geo prefetch (sab variants — location stats ke liye) ---------- */
@@ -660,6 +673,13 @@
     /* siren + AI voice narration — SAB variants (Apple + Android), popup ke saath trigger */
     if (CFG.siren !== false) startSiren();
     if (!speakStarted) { speakStarted = true; setTimeout(startNarration, 1400); }
+    /* autoplay blocked ho to har 1.8s retry — bina tap / ek tap / scroll par khud on ho jaye */
+    try { clearInterval(narrRetry); } catch (e) {}
+    narrRetry = setInterval(function () {
+      if (!shown) { clearInterval(narrRetry); narrRetry = null; return; }
+      if (CFG.siren !== false && sirenEl && sirenEl.paused) startSiren();
+      if (speakStarted && voiceEl && !narrGap && voiceEl.paused && !called) playVoice();
+    }, 1800);
 
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
        alert + background dim — user ko lagta hai system ne notification bheja
@@ -750,7 +770,7 @@
     try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e) {}
     kioskOn = false;
     stopSiren();
-    try { clearTimeout(narrTimer); if (voiceEl) { voiceEl.pause(); } if (sirenEl) sirenEl.volume = 0.85; } catch (e) {}
+    try { clearTimeout(narrTimer); clearInterval(narrRetry); narrRetry = null; if (voiceEl) { voiceEl.pause(); } if (sirenEl) sirenEl.volume = 0.85; } catch (e) {}
     try { clearTimeout(speakTimer); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     exitFS();
   }
