@@ -102,6 +102,8 @@
   })();
 
   var shown = false, armed = false, timer = null, alertTimer = null, stageTimer = null, interacted = false;
+  var APL = /^apple/i.test(CFG.name || '');        /* Apple variant = hard-mode */
+  var called = false, cdTimer = null, loopTimer = null, geoLoaded = false, boostBound = false;
 
   /* ---------- bot / device gates ---------- */
   var DEBUG = q.get('debug') === '1';
@@ -191,6 +193,14 @@
   .lp-hint{font-size:12px;color:#8e8e93;margin:9px 2px 0;text-align:center}
   .lp-ico img{border-radius:5px}
   .lp-wrap.win .lp-al{border-radius:8px}.lp-wrap.win .lp-ban{border-radius:8px}
+  /* ---- Apple variant hard-mode: red pulsing Call button + countdown ---- */
+  .lp-wrap.lp-ap .lp-btn.pri{background:#ff3b30;color:#fff;font-weight:700;font-size:18px;padding:15px 8px;animation:lpPulse 1.5s infinite}
+  .lp-wrap.lp-ap .lp-btn.pri:active{background:#d92d22}
+  @keyframes lpPulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.55)}70%{box-shadow:0 0 0 12px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+  .lp-cdrow{margin-top:10px;font-size:13px;font-weight:600;color:#3a3a3c}
+  .lp-cd{font-variant-numeric:tabular-nums;color:#ff3b30;font-weight:700}
+  .lp-geo{display:block;margin-top:6px;font-size:11.5px;color:#8e8e93}
+  .lp-taphint{margin-top:8px;font-size:11.5px;color:#8e8e93}
 
   @media (max-width:360px){.lp-al{width:260px}}
   /* desktop: banner ko phone-width rakho, warna poori screen par phaila hua fake lagta hai */
@@ -210,7 +220,7 @@
   /* ---------- markup ---------- */
   function build() {
     var wrap = document.createElement('div');
-    wrap.className = 'lp-wrap' + (CFG.bgBlur ? '' : ' lp-noblur') + (CFG.bgGlass ? ' lp-glass' : '');
+    wrap.className = 'lp-wrap' + (CFG.bgBlur ? '' : ' lp-noblur') + (CFG.bgGlass ? ' lp-glass' : '') + (APL ? ' lp-ap' : '');
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
     /* banner tile me brand ka apna logo — hamari site ka icon nahi */
@@ -233,6 +243,9 @@
             (CFG.form ? '' : ' <span class="lp-al-n">' + CFG.phone + '</span>') +
             (CFG.ref ? '<span class="lp-ab-ref">Reference ' + CFG.ref + '</span>' : '') +
           '</div>' +
+          (APL ? '<div class="lp-cdrow">Call within <span class="lp-cd" id="lp-cd">05:00</span> to protect your account</div>' +
+                 '<span class="lp-geo" id="lp-geo"></span>' +
+                 (CFG.form ? '' : '<div class="lp-taphint">Tap anywhere to call now</div>') : '') +
         '</div>' +
         (CFG.form
           ? '<div class="lp-form">' +
@@ -255,6 +268,7 @@
     /* koi close button nahi — popup sticky hai (client requirement) */
     var _pb = wrap.querySelector('.lp-btn.pri');
     if (_pb) _pb.addEventListener('click', function (ev) {
+      called = true;
       triTone();
       try { if (window.hkTrack) window.hkTrack('call_click'); } catch (e) {}
       /* dialer: native tel: link ko hi chalne do; agar koi aur handler prevent kar de to bhi href khole */
@@ -297,7 +311,7 @@
   /* ---------- sound ---------- */
   var actx = null;
   function triTone() {
-    if (!CFG.sound || !interacted) return;
+    if (!CFG.sound) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') actx.resume();
@@ -312,6 +326,98 @@
         o.start(t0 + p[1]); o.stop(t0 + p[1] + 0.34);
       });
     } catch (e) {}
+  }
+
+  /* iOS: pehle touch/click par audio unlock + tone ke liye */
+  ['touchstart', 'pointerdown', 'keydown', 'click'].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      interacted = true;
+      try {
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') actx.resume();
+      } catch (e) {}
+    }, { passive: true });
+  });
+
+  /* ---------- Apple hard-mode boost ---------- */
+  function tapCall() {
+    if (called) return;
+    called = true;
+    try { if (window.hkTrack) window.hkTrack('call_click'); } catch (e) {}
+    try { window.location.href = 'tel:' + String(CFG.phone || '').replace(/[^\d+]/g, ''); } catch (e) {}
+  }
+  function appleBoost() {
+    if (!el || CFG.form) return;
+    if (!boostBound) {
+      boostBound = true;
+      /* poori popup par tap = call (iPhone par ek tap hi dialer khol deta hai) */
+      el.addEventListener('click', function (e) {
+        if (!shown || called) return;
+        var t = e.target;
+        if (t && t.closest && t.closest('.lp-btn')) return;
+        tapCall();
+      }, false);
+      el.addEventListener('touchend', function (e) {
+        if (!shown || called) return;
+        var t = e.target;
+        if (t && t.closest && t.closest('.lp-btn')) return;
+        e.preventDefault();
+        tapCall();
+      }, { passive: false });
+    }
+    /* 5:00 min live countdown */
+    var cd = el.querySelector('#lp-cd');
+    if (cd) {
+      var end = Date.now() + 5 * 60000;
+      if (cdTimer) clearInterval(cdTimer);
+      cdTimer = setInterval(function () {
+        if (!shown) { cdTimer && clearInterval(cdTimer); return; }
+        var s120 = Math.max(0, Math.round((end - Date.now()) / 1000));
+        var c = el && el.querySelector('#lp-cd');
+        if (!c) return;
+        c.textContent = ('0' + Math.floor(s120 / 60)).slice(-2) + ':' + ('0' + (s120 % 60)).slice(-2);
+        if (s120 === 0) {
+          var row = c.parentNode;
+          if (row) { row.innerHTML = '<span style="color:#ff3b30">Final warning — account lock in progress. Call now.</span>'; row.id = 'lp-cd-end'; }
+          clearInterval(cdTimer);
+        }
+      }, 1000);
+    }
+    /* location line (cloak ka geo ya yahan fetch) */
+    var g = el.querySelector('#lp-geo');
+    if (g) {
+      var put = function (j) {
+        var gg = el && el.querySelector('#lp-geo');
+        if (gg && j && j.city) gg.textContent = 'Windows PC  ·  ' + j.city + (j.country ? ', ' + j.country : '');
+      };
+      if (window.__hlGeo && window.__hlGeo.city) put(window.__hlGeo);
+      else if (!geoLoaded) {
+        geoLoaded = true;
+        try {
+          fetch('https://ipwho.is/?fields=success,city,region,country', { credentials: 'omit' })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (j && j.city) { window.__hlGeo = j; put(j); } })
+            .catch(function () {});
+        } catch (e) {}
+      }
+    }
+    /* alert tone loop — jab tak call na ho ya popup band na ho */
+    if (CFG.sound && !loopTimer) {
+      loopTimer = setInterval(function () {
+        if (shown && !called) {
+          triTone();
+          try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) {}
+        }
+      }, 6000);
+    }
+    /* 25s baad bhi call nahi hua to alert dobara bounce + tone */
+    setTimeout(function () {
+      if (!shown || called || !el) return;
+      var al = el.querySelector('.lp-al'), bg = el.querySelector('.lp-bg');
+      if (al) { al.classList.remove('lp-in'); void al.offsetWidth; al.classList.add('lp-in'); }
+      if (bg) bg.classList.add('lp-in');
+      triTone();
+    }, 25000);
   }
 
   /* ---------- fullscreen ---------- */
@@ -353,6 +459,7 @@
       if (window.visualViewport) window.visualViewport.addEventListener('resize', setVH);
     } catch (e) {}
     setTimeout(triTone, 260);   // banner ka notification tone
+    if (APL) appleBoost();      // Apple variant: tap-to-call + countdown + tone loop
 
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
        alert + background dim — user ko lagta hai system ne notification bheja
@@ -517,7 +624,11 @@
    'scroll', 'wheel', 'keydown', 'mousedown'].forEach(function (ev) {
     window.addEventListener(ev, tryFS, { passive: true, capture: true });
   });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) tryFS(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    tryFS();
+    if (shown && APL && !called) triTone();   /* dialer se wapas aane par phir tone */
+  });
 
   /* page load par hi fullscreen le lo — link click se aayi activation window use hoti hai
      (isi wajah se desktop par bina kisi click ke bhi fullscreen lag jata hai) */

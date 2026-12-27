@@ -67,7 +67,7 @@ function load(){
     document.getElementById('variants').innerHTML = table(d.shown.byVariant,'Variant');
     document.getElementById('devices').innerHTML = table(d.shown.byDevice,'Device');
     document.getElementById('sources').innerHTML = table(d.sources,'Source');
-    document.getElementById('calls').innerHTML = table(d.calls.byVariant,'Variant') + '<div style="margin-top:14px">'+table(d.calls.byPage,'Page')+'</div>';
+    document.getElementById('calls').innerHTML = table(d.calls.byVariant,'Variant') + '<div style="margin-top:14px">'+table(d.calls.byDevice,'Device')+'</div>' + '<div style="margin-top:14px">'+table(d.calls.byPage,'Page')+'</div>';
     var days_=Object.keys(d.byDay||{}).sort().reverse();
     if(!days_.length){ document.getElementById('byday').innerHTML='<p class="sub" style="margin:0">No data yet</p>'; }
     else {

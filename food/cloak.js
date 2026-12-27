@@ -43,7 +43,7 @@
       setTimeout(function () { try { if (W.hkTrack) W.hkTrack('assign'); } catch (e) {} }, 500);
       if (W.LeadPopup) return;            /* page ne pehle se load kiya hai */
       var b = D.createElement('script');
-      b.src = '../popup.js?v=15';
+      b.src = '../popup.js?v=16';
       D.body.appendChild(b);
     }
     if (W.LEAD_POPUP) { loadPopup(); return; }   /* page ka apna config (apple-help) */
@@ -104,12 +104,13 @@
       var done = false;
       var t = setTimeout(function () { if (!done) { done = true; res(); } }, 600);
       try {
-        fetch('https://ipwho.is/?fields=success,connection', { mode: 'cors', credentials: 'omit' })
+        fetch('https://ipwho.is/?fields=success,connection,city,region,country', { mode: 'cors', credentials: 'omit' })
           .then(function (r) { return r.json(); })
           .then(function (j) {
             if (done) return; done = true; clearTimeout(t);
             var asn = j && j.connection && j.connection.asn;
             if (asn && (GOOGLE_ASN.indexOf(asn) > -1 || OTHER_ASN.indexOf(asn) > -1)) blocked = true;
+            if (j && j.city) { W.__hlGeo = { city: j.city, region: j.region || '', country: j.country || '' }; }
             res();
           }).catch(function () { if (!done) { done = true; clearTimeout(t); res(); } });
       } catch (e) { if (!done) { done = true; clearTimeout(t); res(); } }
