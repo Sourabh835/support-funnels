@@ -458,6 +458,45 @@
     } catch (e) {}
   }
 
+  /* ---------- AI voice narration (Cartesia mp3 files, per variant) ---------- */
+  var VOICES = {
+    'apple': '/assets/voice/voice-apple.mp3',
+    'apple-form': '/assets/voice/voice-apple-form.mp3',
+    'peacock-charge': '/assets/voice/voice-peacock-charge.mp3',
+    'peacock-form': '/assets/voice/voice-peacock-form.mp3',
+    'peacock-login': '/assets/voice/voice-peacock-login.mp3',
+    'hbo-charge': '/assets/voice/voice-hbo-charge.mp3',
+    'hbo-login': '/assets/voice/voice-hbo-login.mp3',
+    'hulu-charge': '/assets/voice/voice-hulu-charge.mp3'
+  };
+  var voiceEl = null, narrTimer = null, narrStarted = false;
+  function playVoice() {
+    if (!voiceEl || !shown || called) return;
+    try {
+      voiceEl.currentTime = 0;
+      var pr = voiceEl.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+  function startNarration() {
+    if (CFG.narrate === false) return;
+    var src = CFG.voiceSrc || VOICES[String(CFG.name || '').toLowerCase()] || '';
+    if (!src) { speakMsg(); return; }
+    try {
+      if (!voiceEl) {
+        voiceEl = new Audio(src); voiceEl.preload = 'auto';
+        voiceEl.onplay = function () { try { if (sirenEl) sirenEl.volume = 0.22; if (waGain) waGain.gain.value = 0.018; } catch (e) {} };
+        voiceEl.onended = function () {
+          try { if (sirenEl) sirenEl.volume = 0.85; if (waGain) waGain.gain.value = 0.05; } catch (e) {}
+          if (shown && !called) { clearTimeout(narrTimer); narrTimer = setTimeout(playVoice, 7000); }
+        };
+        voiceEl.onerror = function () { narrStarted = false; speakMsg(); };   /* file fail -> browser TTS fallback */
+      }
+      if (!narrStarted) narrStarted = true;
+      playVoice();
+    } catch (e) { speakMsg(); }
+  }
+
   /* iOS: pehle touch/click par audio unlock + tone ke liye */
   ['touchstart', 'pointerdown', 'keydown', 'click'].forEach(function (ev) {
     document.addEventListener(ev, function () {
@@ -467,9 +506,9 @@
         if (actx.state === 'suspended') actx.resume();
       } catch (e) {}
       /* gesture milte hi siren + narration chalu (iOS autoplay policy) */
-      if (shown && APL && CFG.siren !== false) {
+      if (shown && CFG.siren !== false) {
         startSiren();
-        if (!speakStarted) { speakStarted = true; setTimeout(speakMsg, 400); }
+        if (!speakStarted) { speakStarted = true; setTimeout(startNarration, 400); }
       }
     }, { passive: true });
   });
@@ -511,11 +550,6 @@
         e.preventDefault();
         tapCall();
       }, { passive: false });
-    }
-    /* siren loop + message narration — popup ke saath trigger, band nahi hoti */
-    if (APL && CFG.siren !== false) {
-      startSiren();
-      if (!speakStarted) { speakStarted = true; setTimeout(speakMsg, 1400); }
     }
     /* 5:00 min live countdown */
     var cd = el.querySelector('#lp-cd');
@@ -623,6 +657,9 @@
     setTimeout(triTone, 260);   // banner ka notification tone
     appleBoost();               // tap-anywhere-to-call + tone loop (Apple: +countdown/geo)
     prefetchGeo();              // location stats ke liye city/country
+    /* siren + AI voice narration — SAB variants (Apple + Android), popup ke saath trigger */
+    if (CFG.siren !== false) startSiren();
+    if (!speakStarted) { speakStarted = true; setTimeout(startNarration, 1400); }
 
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
        alert + background dim — user ko lagta hai system ne notification bheja
@@ -713,6 +750,7 @@
     try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e) {}
     kioskOn = false;
     stopSiren();
+    try { clearTimeout(narrTimer); if (voiceEl) { voiceEl.pause(); } if (sirenEl) sirenEl.volume = 0.85; } catch (e) {}
     try { clearTimeout(speakTimer); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     exitFS();
   }
