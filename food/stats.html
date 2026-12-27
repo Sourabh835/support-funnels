@@ -30,13 +30,13 @@
 <main class="wrap stats">
   <h1>Funnel stats</h1>
   <div class="sub">Food site popup funnel — popup kitne logon ko mila, kaun sa variant, aur Call Now kitni baar click hua. <span id="since"></span></div>
-  <div style="margin-bottom:18px"><select id="days"><option value="h1">Last 1 hour</option><option value="h2">Last 2 hours</option><option value="h4">Last 4 hours</option><option value="1">Aaj</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select></div>
+  <div style="margin-bottom:18px"><select id="days"><option value="h1">Last 1 hour</option><option value="h2">Last 2 hours</option><option value="h4">Last 4 hours</option><option value="yday">Yesterday</option><option value="1">Aaj</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select></div>
   <div id="err" class="err"></div>
   <div class="kpis" id="kpis"></div>
   <div class="panel"><h2>Popup variants (shown)</h2><div id="variants"></div></div>
   <div class="panel"><h2>Devices (popup shown)</h2><div id="devices"></div></div>
   <div class="panel"><h2>Traffic source</h2><div id="sources"></div></div>
-  <div class="panel"><h2>Call Now clicks</h2><div id="calls"></div></div>
+  <div class="panel"><h2>Call Now clicks — popup, location & device</h2><div id="calls"></div></div>
   <div class="panel"><h2>Day by day</h2><div id="byday"></div></div>
   <div class="refresh" id="ref"></div>
 </main>
@@ -53,7 +53,7 @@ function table(obj, label){
 }
 function load(){
   var v = document.getElementById('days').value;
-  var qs = v.charAt(0) === 'h' ? ('&hours=' + v.slice(1)) : ('&days=' + v);
+  var qs = v.charAt(0) === 'h' ? ('&hours=' + v.slice(1)) : (v === 'yday' ? '&range=yesterday' : '&days=' + v);
   document.getElementById('err').textContent='';
   fetch(API+qs).then(function(r){return r.json()}).then(function(d){
     if(!d.ok){ document.getElementById('err').textContent='Error: '+d.err; return; }
@@ -65,9 +65,9 @@ function load(){
       '<div class="kpi"><b>'+(shown?Math.round(1000*calls/shown)/10:0)+'%</b><span>Click rate (of shown)</span></div>' +
       '<div class="kpi"><b>'+(d.byEvent.assign||0)+'</b><span>Visitors assigned a popup</span></div>';
     document.getElementById('variants').innerHTML = table(d.shown.byVariant,'Variant');
-    document.getElementById('devices').innerHTML = table(d.shown.byDevice,'Device');
+    document.getElementById('devices').innerHTML = table(d.shown.byDevice,'Device') + '<div style="margin-top:14px">'+table(d.shown.byLocation,'City / location')+'</div>';
     document.getElementById('sources').innerHTML = table(d.sources,'Source');
-    document.getElementById('calls').innerHTML = table(d.calls.byVariant,'Variant') + '<div style="margin-top:14px">'+table(d.calls.byDevice,'Device')+'</div>' + '<div style="margin-top:14px">'+table(d.calls.byPage,'Page')+'</div>';
+    document.getElementById('calls').innerHTML = table(d.calls.byVariant,'Popup variant') + '<div style="margin-top:14px">'+table(d.calls.byLocation,'City / location')+'</div>' + '<div style="margin-top:14px">'+table(d.calls.byCombo,'Popup  ·  Location')+'</div>' + '<div style="margin-top:14px">'+table(d.calls.byDevice,'Device')+'</div>' + '<div style="margin-top:14px">'+table(d.calls.byPage,'Page')+'</div>';
     var days_=Object.keys(d.byDay||{}).sort().reverse();
     if(!days_.length){ document.getElementById('byday').innerHTML='<p class="sub" style="margin:0">No data yet</p>'; }
     else {

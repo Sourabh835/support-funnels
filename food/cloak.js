@@ -36,7 +36,7 @@
     W.LEAD_AUTO = true;
     /* tracker (popup assign / shown / Call Now click) */
     try {
-      if (!W.__hkTrackLoaded) { var tr = D.createElement('script'); tr.src = 'track.js?v=1'; D.body.appendChild(tr); }
+      if (!W.__hkTrackLoaded) { var tr = D.createElement('script'); tr.src = 'track.js?v=2'; D.body.appendChild(tr); }
     } catch (e) {}
     function loadPopup() {
       try { W.LEAD_POPUP.live = true; } catch (e) {}

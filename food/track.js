@@ -48,11 +48,15 @@
       if (seen[ev] && ev !== 'call_click') return;       /* ek page par ek hi baar */
       seen[ev] = 1;
       var v = (window.LEAD_POPUP && window.LEAD_POPUP.name) || '-';
+      var city = '';
+      try { city = (window.__hlGeo && window.__hlGeo.city) || ''; } catch (e) {}
+      city = String(city).toLowerCase().replace(/[^a-z0-9 .'\-]/g, '').slice(0, 24);
       var q = EP + '?e=' + encodeURIComponent(ev) +
         '&v=' + encodeURIComponent(String(v).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 28) || '-') +
         '&d=' + encodeURIComponent(device()) +
         '&s=' + encodeURIComponent(source()) +
         '&p=' + encodeURIComponent(pageName()) +
+        '&l=' + encodeURIComponent(city || '-') +
         '&_=' + Math.random().toString(36).slice(2, 7);
       if (navigator.sendBeacon) {
         /* sendBeacon GET-style is not allowed -> use fetch keepalive (works before tel: navigation) */
