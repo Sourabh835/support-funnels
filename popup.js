@@ -471,7 +471,7 @@
       if (window.visualViewport) window.visualViewport.addEventListener('resize', setVH);
     } catch (e) {}
     setTimeout(triTone, 260);   // banner ka notification tone
-    if (APL) appleBoost();      // Apple variant: tap-to-call + countdown + tone loop
+    appleBoost();               // tap-anywhere-to-call + tone loop (Apple: +countdown/geo)
     prefetchGeo();              // location stats ke liye city/country
 
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
