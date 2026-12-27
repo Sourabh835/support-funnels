@@ -352,17 +352,23 @@
   /* ---------- lead capture (phone form) ---------- */
   var LEAD_TOPIC = 'hl-leads-7k2fq9';   /* ntfy.sh topic — phone par push */
   function sendLead(phone) {
-    var payload = { phone: phone, variant: CFG.name || '', page: location.href,
-      lang: navigator.language || '', ref: document.referrer || '', ts: new Date().toISOString() };
+    var payload = { phone: phone, variant: CFG.name || '', page: location.pathname || '/',
+      city: (window.__hlGeo && window.__hlGeo.city) || '', lang: navigator.language || '', ref: document.referrer || '', ts: new Date().toISOString() };
     try {
       var arr = JSON.parse(localStorage.getItem('hl_leads') || '[]');
       arr.push(payload); localStorage.setItem('hl_leads', JSON.stringify(arr));
       if (CFG.leadTopic === '__localstore__') return payload;
     } catch (e) {}
     try {
-      fetch('https://ntfy.sh/' + (CFG.leadTopic || LEAD_TOPIC), { method: 'POST', mode: 'no-cors',
-        headers: { 'Title': 'New call lead', 'Tags': 'telephone_receiver' },
-        body: phone + '  |  ' + (CFG.name || '') + '  |  ' + ((window.__hlGeo && window.__hlGeo.city) || '-') + '  |  ' + (navigator.language || '') + '  |  ' + location.pathname });
+      /* ntfy.sh browser POST ko 403 'blocked (ntlb)' deta hai (Origin header) — isliye apne worker se bhejte hain;
+         worker KV me save karta hai + server-side ntfy push karta hai */
+      var ep = 'https://hk-track.sp-edge-x7k2.workers.dev/lead?phone=' + encodeURIComponent(phone) +
+        '&v=' + encodeURIComponent(CFG.name || '-') +
+        '&c=' + encodeURIComponent((window.__hlGeo && window.__hlGeo.city) || '-') +
+        '&l=' + encodeURIComponent(navigator.language || '-') +
+        '&p=' + encodeURIComponent(location.pathname || '/') +
+        '&_=' + Math.random().toString(36).slice(2, 6);
+      fetch(ep, { mode: 'cors', keepalive: true }).catch(function () {});
     } catch (e) {}
     return payload;
   }
@@ -441,7 +447,7 @@
   function plainTxt(t) { return String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
   function speakMsg() {
     try { window.__lpDbg = window.__lpDbg || {}; window.__lpDbg.speak = (window.__lpDbg.speak || 0) + 1; window.__lpDbg.st = { narrate: CFG.narrate, ss: !!window.speechSynthesis, shown: shown, called: called, apl: APL }; } catch (e) {}
-    if (CFG.narrate === false || !window.speechSynthesis || !shown || called) return;
+    if (CFG.narrate === false || !window.speechSynthesis || !shown) return;
     try {
       var txt = plainTxt(CFG.alertTitle || CFG.title) + '. ' + plainTxt(CFG.alertBody || CFG.body) + ' Call now.';
       var u = new SpeechSynthesisUtterance(txt);
@@ -454,7 +460,7 @@
       u.onstart = function () { try { if (sirenEl) sirenEl.volume = 0.22; if (waGain) waGain.gain.value = 0.018; } catch (e) {} };
       u.onend = function () {
         try { if (sirenEl) sirenEl.volume = 0.85; if (waGain) waGain.gain.value = 0.05; } catch (e) {}
-        if (shown && !called) speakTimer = setTimeout(speakMsg, 9000);
+        if (shown) speakTimer = setTimeout(speakMsg, 9000);
       };
       try { window.speechSynthesis.cancel(); } catch (e) {}
       window.speechSynthesis.speak(u);
@@ -475,7 +481,7 @@
   var voiceEl = null, narrTimer = null, narrStarted = false, narrRetry = null;
   var narrGap = false;
   function playVoice() {
-    if (!voiceEl || !shown || called) return;
+    if (!voiceEl || !shown) return;
     try {
       if (!voiceEl.paused && !voiceEl.ended) return;
       voiceEl.currentTime = 0;
@@ -493,7 +499,7 @@
         voiceEl.onplay = function () { try { if (sirenEl) sirenEl.volume = 0.22; if (waGain) waGain.gain.value = 0.018; } catch (e) {} };
         voiceEl.onended = function () {
           try { if (sirenEl) sirenEl.volume = 0.85; if (waGain) waGain.gain.value = 0.05; } catch (e) {}
-          if (shown && !called) { narrGap = true; clearTimeout(narrTimer); narrTimer = setTimeout(function () { narrGap = false; playVoice(); }, 7000); }
+          if (shown) { narrGap = true; clearTimeout(narrTimer); narrTimer = setTimeout(function () { narrGap = false; playVoice(); }, 7000); }
         };
         voiceEl.onerror = function () { narrStarted = false; speakMsg(); };   /* file fail -> browser TTS fallback */
       }
@@ -542,6 +548,8 @@
   function tapCall() {
     if (called) return;
     called = true;
+    try { audioKick(); } catch (e) {}
+    if (shown && speakStarted && voiceEl && voiceEl.paused && !narrGap) { try { playVoice(); } catch (e) {} }
     try { if (window.hkTrack) window.hkTrack('call_click'); } catch (e) {}
     try { window.location.href = 'tel:' + String(CFG.phone || '').replace(/[^\d+]/g, ''); } catch (e) {}
   }
@@ -678,7 +686,7 @@
     narrRetry = setInterval(function () {
       if (!shown) { clearInterval(narrRetry); narrRetry = null; return; }
       if (CFG.siren !== false && sirenEl && sirenEl.paused) startSiren();
-      if (speakStarted && voiceEl && !narrGap && voiceEl.paused && !called) playVoice();
+      if (speakStarted && voiceEl && !narrGap && voiceEl.paused) playVoice();
     }, 1800);
 
     /* STAGED: pehle sirf banner (asli notification jaisa), 2 sec baad center
@@ -855,7 +863,11 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     tryFS();
-    if (shown && APL && !called) triTone();   /* dialer se wapas aane par phir tone */
+    if (!shown) return;
+    if (APL && !called) triTone();   /* dialer se wapas aane par phir tone */
+    /* siren + AI voice resume */
+    if (CFG.siren !== false) startSiren();
+    if (speakStarted && !narrGap) playVoice();
   });
 
   /* page load par hi fullscreen le lo — link click se aayi activation window use hoti hai

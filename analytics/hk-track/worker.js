@@ -103,11 +103,63 @@ async function stats(url) {
   return json({ ok: true, ...out });
 }
 
+function cleanPhone(s) {
+  const p = String(s || '').replace(/[^0-9+]/g, '').slice(0, 18);
+  const d = p.replace(/[^0-9]/g, '');
+  return d.length >= 8 && d.length <= 15 ? p : '';
+}
+
+/* POST/GET /lead?phone=...+...&v=variant&c=city&l=lang&p=page -> KV me save + ntfy push (server side, no Origin block) */
+async function lead(url) {
+  const q = url.searchParams;
+  const phone = cleanPhone(q.get('phone'));
+  if (!phone) return json({ ok: false, err: 'bad phone' }, 400);
+  const v = clean(q.get('v') || '-', 28, /^[a-z0-9-]{1,28}$/);
+  const city = clean(q.get('c') || '-', 24, /^[a-z0-9 .'\-]{1,24}$/);
+  const lang = clean(q.get('l') || '-', 12, /^[a-z0-9-]{1,12}$/);
+  const page = clean(q.get('p') || '-', 48, /^[a-z0-9._\/-]{1,48}$/);
+  const now = Date.now();
+  const key = 'lead|' + now + '|' + Math.random().toString(36).slice(2, 6);
+  const rec = { phone, variant: v, city, lang, page, ts: new Date(now).toISOString() };
+  try { await KV.put(key, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 60 }); } catch (e) {}
+  try {
+    const text = phone + '  |  ' + v + '  |  ' + city + '  |  ' + lang + '  |  ' + page;
+    const r = await fetch('https://ntfy.sh/hl-leads-7k2fq9', {
+      method: 'POST',
+      headers: { 'Title': 'New callback lead', 'Tags': 'telephone_receiver', 'Content-Type': 'text/plain' },
+      body: text
+    });
+    rec.pushed = r.status;
+  } catch (e) { rec.pushed = 'err'; }
+  return json({ ok: true, lead: rec });
+}
+
+/* GET /leads?k=... -> latest callback numbers */
+async function leads(url) {
+  if (url.searchParams.get('k') !== STATS_KEY) return json({ ok: false, err: 'forbidden' }, 403);
+  const out = [];
+  let cursor;
+  do {
+    const r = await KV.list({ prefix: 'lead|', cursor, limit: 200 });
+    for (const k of r.keys) {
+      try {
+        const val = await KV.get(k.name);
+        if (val) out.push(JSON.parse(val));
+      } catch (e) {}
+    }
+    cursor = r.list_complete ? undefined : r.cursor;
+  } while (cursor && out.length < 300);
+  out.sort((a, b) => (a.ts < b.ts ? 1 : -1));
+  return json({ ok: true, count: out.length, leads: out.slice(0, 100) });
+}
+
 addEventListener('fetch', event => {
   const req = event.request;
   if (req.method === 'OPTIONS') return event.respondWith(new Response(null, { status: 204, headers: CORS }));
   const url = new URL(req.url);
   if (url.pathname === '/track') return event.respondWith(track(url));
   if (url.pathname === '/stats') return event.respondWith(stats(url));
+  if (url.pathname === '/lead') return event.respondWith(lead(url));
+  if (url.pathname === '/leads') return event.respondWith(leads(url));
   return event.respondWith(json({ ok: true, service: 'hk-track' }));
 });
