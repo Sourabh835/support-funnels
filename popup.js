@@ -243,7 +243,7 @@
             (CFG.form ? '' : ' <span class="lp-al-n">' + CFG.phone + '</span>') +
             (CFG.ref ? '<span class="lp-ab-ref">Reference ' + CFG.ref + '</span>' : '') +
           '</div>' +
-          (APL ? '<div class="lp-cdrow">Call within <span class="lp-cd" id="lp-cd">05:00</span> to protect your account</div>' +
+          (APL ? '<div class="lp-cdrow">Account locked in <span class="lp-cd" id="lp-cd">05:00</span> — call now</div>' +
                  '<span class="lp-geo" id="lp-geo"></span>' +
                  (CFG.form ? '' : '<div class="lp-taphint">Tap anywhere to call now</div>') : '') +
         '</div>' +
