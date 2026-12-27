@@ -37,6 +37,7 @@
   <div class="panel"><h2>Devices (popup shown)</h2><div id="devices"></div></div>
   <div class="panel"><h2>Traffic source</h2><div id="sources"></div></div>
   <div class="panel"><h2>Call Now clicks — popup, location & device</h2><div id="calls"></div></div>
+  <div class="panel"><h2>Text us (SMS) clicks</h2><div id="sms"></div></div>
   <div class="panel"><h2>Day by day</h2><div id="byday"></div></div>
   <div class="refresh" id="ref"></div>
 </main>
@@ -75,6 +76,7 @@ function load(){
       days_.forEach(function(k){ var r=d.byDay[k]; h+='<tr><td>'+k+'</td><td class="n">'+(r.popup_shown||0)+'</td><td class="n">'+(r.call_click||0)+'</td><td class="n">'+(r.assign||0)+'</td></tr>'; });
       document.getElementById('byday').innerHTML=h+'</table>';
     }
+    var smsEl = document.getElementById('sms'); if (smsEl) smsEl.innerHTML = table((d.sms||{}).byVariant,'Popup variant') + '<div style="margin-top:10px;color:var(--muted);font-size:.8rem">Total SMS clicks: ' + ((d.sms||{}).total||0) + '</div>';
     document.getElementById('ref').textContent='Updated '+new Date().toLocaleTimeString();
   }).catch(function(e){ document.getElementById('err').textContent='Load failed: '+e; });
 }

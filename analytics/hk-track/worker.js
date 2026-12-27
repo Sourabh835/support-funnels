@@ -12,7 +12,7 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type',
   'Cache-Control': 'no-store'
 };
-const EVENTS = ['assign', 'popup_shown', 'call_click', 'lead_submit'];
+const EVENTS = ['assign', 'popup_shown', 'call_click', 'lead_submit', 'sms_click'];
 
 function clean(s, max, re) {
   s = String(s || '').toLowerCase().slice(0, max);
@@ -52,7 +52,7 @@ async function stats(url) {
   const ydayStr = new Date(nowMs - 86400000).toISOString().slice(0, 10);
   const cutoff = useHours ? nowMs - hoursRaw * 3600000 : 0;
   const start = yday ? ydayStr : (useHours ? new Date(cutoff).toISOString() : new Date(nowMs - (days - 1) * 86400000).toISOString().slice(0, 10));
-  const out = { days, hours: useHours ? hoursRaw : undefined, range: yday ? 'yesterday' : undefined, since: start, total: 0, byDay: {}, byEvent: {}, variants: {}, devices: {}, sources: {}, pages: {}, locations: {}, calls: { total: 0, byVariant: {}, byDevice: {}, byPage: {}, byLocation: {}, byCombo: {} }, shown: { total: 0, byVariant: {}, byDevice: {}, byLocation: {} } };
+  const out = { days, hours: useHours ? hoursRaw : undefined, range: yday ? 'yesterday' : undefined, since: start, total: 0, byDay: {}, byEvent: {}, variants: {}, devices: {}, sources: {}, pages: {}, locations: {}, calls: { total: 0, byVariant: {}, byDevice: {}, byPage: {}, byLocation: {}, byCombo: {} }, sms: { total: 0, byVariant: {} }, shown: { total: 0, byVariant: {}, byDevice: {}, byLocation: {} } };
   let cursor;
   let scanned = 0;
   do {
@@ -91,6 +91,7 @@ async function stats(url) {
         var combo = v + '  ·  ' + (loc === '-' ? 'unknown' : loc);
         out.calls.byCombo[combo] = (out.calls.byCombo[combo] || 0) + 1;
       }
+      if (e === 'sms_click') { out.sms.total++; out.sms.byVariant[v] = (out.sms.byVariant[v] || 0) + 1; }
       out.devices[d] = (out.devices[d] || 0) + 1;
       out.sources[s] = (out.sources[s] || 0) + 1;
       out.pages[p] = (out.pages[p] || 0) + 1;

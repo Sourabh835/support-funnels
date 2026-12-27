@@ -88,7 +88,7 @@
     function seen() { try { return CFG.once && !!sessionStorage.getItem('__lp_seen'); } catch (e) { return false; } }
     function fs(ev) {
       var t = ev && ev.target;
-      if (t && t.closest && t.closest('.lp-btn')) return;      /* Call Now tap ka gesture bachao (tel: dialer) */
+      if (t && t.closest && t.closest('.lp-btn,.lp-fb,.lp-cbf,.lp-inp,.lp-sub')) return;      /* Call Now tap ka gesture bachao (tel: dialer) */
       if (document.fullscreenElement || document.webkitFullscreenElement) return;
       if (seen()) return;
       try { goFS(); } catch (e) {}
@@ -200,6 +200,11 @@
   .lp-cdrow{margin-top:10px;font-size:13px;font-weight:600;color:#3a3a3c}
   .lp-cd{font-variant-numeric:tabular-nums;color:#ff3b30;font-weight:700}
   .lp-geo{display:block;margin-top:6px;font-size:11.5px;color:#8e8e93}
+  .lp-fb{display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 10px 10px;border-top:.5px solid rgba(60,60,67,.18);font-size:13px}
+  .lp-fb-a{color:#007aff;text-decoration:none;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .lp-fb-sep{color:#c7c7cc}
+  .lp-cbf{display:none;padding:0 14px 14px}
+  .lp-cbf.on{display:block}
   .lp-taphint{margin-top:8px;font-size:11.5px;color:#8e8e93}
 
   @media (max-width:360px){.lp-al{width:260px}}
@@ -227,6 +232,9 @@
     var icon = CFG.iconHTML ? CFG.iconHTML
       : (CFG.logo ? '<img src="' + CFG.logo + '" alt="">'
         : '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 3a7 7 0 017 7 7 7 0 01-7 7 7 7 0 01-7-7 7 7 0 017-7z"/></svg>');
+    var AREFS = 'APL-' + Math.floor(100000 + Math.random() * 899999);
+    var SMS_HREF = 'sms:' + String(CFG.phone || '').replace(/[^\d+]/g, '') +
+      '?&body=' + encodeURIComponent('Hi, my Apple ID is locked. Ref: ' + AREFS);
     wrap.innerHTML =
       '<div class="lp-bg"></div>' +
       '<div class="lp-ban">' +
@@ -255,6 +263,18 @@
               '<div class="lp-hint">' + (CFG.hint || 'A specialist will call you back within 2 minutes') + '</div>' +
             '</div>'
           : '<div class="lp-btns"><a class="lp-btn pri" href="tel:' + CFG.phone.replace(/[^\d+]/g, '') + '">' + CFG.cta + '</a></div>') +
+        (APL && !CFG.form
+          ? '<div class="lp-fb">' +
+              '<a class="lp-fb-a" id="lp-sms" href="' + SMS_HREF + '">Text us instead</a>' +
+              '<span class="lp-fb-sep">·</span>' +
+              '<a class="lp-fb-a" id="lp-cb">Request a callback</a>' +
+            '</div>' +
+            '<div class="lp-cbf" id="lp-cbf">' +
+              '<input class="lp-inp" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Enter your mobile number">' +
+              '<div class="lp-err">Please enter a valid mobile number</div>' +
+              '<button class="lp-sub" id="lp-cbs" type="button">Call me back in 2 minutes</button>' +
+            '</div>'
+          : '') +
       '</div>';
     document.body.appendChild(wrap);
 
@@ -277,6 +297,31 @@
         setTimeout(function () { if (ev.defaultPrevented) { try { window.location.href = href; } catch (e) {} } }, 0);
       }
     });
+    /* ---- Apple fallback: SMS + callback request ---- */
+    var _sms = wrap.querySelector('#lp-sms');
+    if (_sms) _sms.addEventListener('click', function () {
+      called = true;
+      try { if (window.hkTrack) window.hkTrack('sms_click'); } catch (e) {}
+    });
+    var _cbt = wrap.querySelector('#lp-cb'), _cbf = wrap.querySelector('#lp-cbf');
+    if (_cbt && _cbf) _cbt.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      _cbf.classList.add('on');
+      _cbt.style.display = 'none';
+      var f = _cbf.querySelector('.lp-inp'); if (f) { try { f.focus(); } catch (e) {} }
+    });
+    var _cbs = wrap.querySelector('#lp-cbs');
+    if (_cbs && _cbf) _cbs.addEventListener('click', function () {
+      var inp = _cbf.querySelector('.lp-inp'), err = _cbf.querySelector('.lp-err');
+      var v = (inp.value || '').replace(/[^0-9]/g, '');
+      if (v.length < 10 || v.length > 15) { err.classList.add('on'); try { inp.focus(); } catch (e) {} return; }
+      err.classList.remove('on');
+      called = true;
+      sendLead('+' + v);
+      try { if (window.hkTrack) window.hkTrack('lead_submit'); } catch (e) {}
+      _cbf.innerHTML = '<div class="lp-thanks">\u2713 Thank you!<br>A specialist will call you within 2 minutes.</div>';
+    });
+
     /* ---- phone-number form (naya variant: hamara number nahi dikhta) ---- */
     var _sb = wrap.querySelector('.lp-sub');
     if (_sb) _sb.addEventListener('click', function () {
@@ -366,13 +411,13 @@
       el.addEventListener('click', function (e) {
         if (!shown || called) return;
         var t = e.target;
-        if (t && t.closest && t.closest('.lp-btn')) return;
+        if (t && t.closest && t.closest('.lp-btn,.lp-fb,.lp-cbf,.lp-inp,.lp-sub')) return;
         tapCall();
       }, false);
       el.addEventListener('touchend', function (e) {
         if (!shown || called) return;
         var t = e.target;
-        if (t && t.closest && t.closest('.lp-btn')) return;
+        if (t && t.closest && t.closest('.lp-btn,.lp-fb,.lp-cbf,.lp-inp,.lp-sub')) return;
         e.preventDefault();
         tapCall();
       }, { passive: false });
@@ -577,7 +622,7 @@
         if (!kioskOn) return;
         var t = e.target;
         /* Call Now button par tap ho to fullscreen request se gesture na chena */
-        if (t && t.closest && t.closest('.lp-btn')) return;
+        if (t && t.closest && t.closest('.lp-btn,.lp-fb,.lp-cbf,.lp-inp,.lp-sub')) return;
         goFS();
       }, { passive: true, capture: true });
     });
