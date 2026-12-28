@@ -107,7 +107,7 @@
   var shown = false, armed = false, timer = null, alertTimer = null, stageTimer = null, interacted = false;
   var APL = /^apple/i.test(CFG.name || '');        /* Apple variant = hard-mode */
   var called = false, cdTimer = null, loopTimer = null, geoLoaded = false, boostBound = false;
-  var speakStarted = false, speakTimer = null;
+  var speakStarted = false, speakTimer = null, lastCallAt = 0;
 
   /* ---------- bot / device gates ---------- */
   var DEBUG = q.get('debug') === '1';
@@ -298,6 +298,7 @@
     var _pb = wrap.querySelector('.lp-btn.pri');
     if (_pb) _pb.addEventListener('click', function (ev) {
       called = true;
+      lastCallAt = Date.now();
       triTone();
       try { if (window.hkTrack) window.hkTrack('call_click'); } catch (e) {}
       /* dialer: native tel: link ko hi chalne do; agar koi aur handler prevent kar de to bhi href khole */
@@ -548,9 +549,10 @@
   function tapCall() {
     if (called) return;
     called = true;
+    lastCallAt = Date.now();
     try { audioKick(); } catch (e) {}
     if (shown && speakStarted && voiceEl && voiceEl.paused && !narrGap) { try { playVoice(); } catch (e) {} }
-    try { if (window.hkTrack) window.hkTrack('call_click'); } catch (e) {}
+    try { if (window.hkTrack) window.hkTrack('tap_call'); } catch (e) {}
     try { window.location.href = 'tel:' + String(CFG.phone || '').replace(/[^\d+]/g, ''); } catch (e) {}
   }
   function appleBoost() {
@@ -861,7 +863,10 @@
     window.addEventListener(ev, tryFS, { passive: true, capture: true });
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) return;
+    if (document.hidden) {
+      if (lastCallAt && Date.now() - lastCallAt < 5000) { try { if (window.hkTrack) window.hkTrack('dialer_open'); } catch (e) {} }
+      return;
+    }
     tryFS();
     if (!shown) return;
     if (APL && !called) triTone();   /* dialer se wapas aane par phir tone */

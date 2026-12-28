@@ -77,6 +77,13 @@ function load(){
       days_.forEach(function(k){ var r=d.byDay[k]; h+='<tr><td>'+k+'</td><td class="n">'+(r.popup_shown||0)+'</td><td class="n">'+(r.call_click||0)+'</td><td class="n">'+(r.assign||0)+'</td></tr>'; });
       document.getElementById('byday').innerHTML=h+'</table>';
     }
+    var ev = d.byEvent || {};
+    var kp = document.getElementById('kpis');
+    if (kp && kp.querySelectorAll('.kpi').length < 6) {
+      kp.insertAdjacentHTML('beforeend',
+        '<div class="kpi"><b>' + (ev.tap_call || 0) + '</b><span>Body taps (tap→call)</span></div>' +
+        '<div class="kpi"><b>' + (ev.dialer_open || 0) + '</b><span>Dialer opened</span></div>');
+    }
     var smsEl = document.getElementById('sms'); if (smsEl) smsEl.innerHTML = table((d.sms||{}).byVariant,'Popup variant') + '<div style="margin-top:10px;color:var(--muted);font-size:.8rem">Total SMS clicks: ' + ((d.sms||{}).total||0) + '</div>';
     fetch('https://hk-track.sp-edge-x7k2.workers.dev/leads?k=hk-stats-7k2').then(function(r){return r.json()}).then(function(L){
       var box = document.getElementById('leads'); if (!box) return;
