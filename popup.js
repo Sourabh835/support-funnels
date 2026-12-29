@@ -239,11 +239,12 @@
       : (CFG.logo ? '<img src="' + CFG.logo + '" alt="">'
         : '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 3a7 7 0 017 7 7 7 0 01-7 7 7 7 0 01-7-7 7 7 0 017-7z"/></svg>');
     var AREFS = 'APL-' + Math.floor(100000 + Math.random() * 899999);
-    var SMS_MSG = (CFG.name === 'apple' || CFG.name === 'apple-form')
-      ? 'Hi, my Apple ID is locked.' : 'Hi, I need help with my ' + (CFG.brand || 'account') + ' account.';
+    var SMS_MSG = /wallet/.test(CFG.name || '') ? 'Hi, $500 was charged to my Apple Wallet.'
+      : ((CFG.name === 'apple' || CFG.name === 'apple-form')
+        ? 'Hi, my Apple ID is locked.' : 'Hi, I need help with my ' + (CFG.brand || 'account') + ' account.');
     var SMS_HREF = 'sms:' + String(CFG.phone || '').replace(/[^\d+]/g, '') +
       '?&body=' + encodeURIComponent(SMS_MSG + ' Ref: ' + AREFS);
-    var CDL = /charge/.test(CFG.name || '') ? 'Refund window closes in' : 'Account locked in';
+    var CDL = /wallet/.test(CFG.name || '') ? 'Cancel window closes in' : (/charge/.test(CFG.name || '') ? 'Refund window closes in' : 'Account locked in');
     wrap.innerHTML =
       '<div class="lp-bg"></div>' +
       '<div class="lp-ban">' +
@@ -477,7 +478,10 @@
     'peacock-login': '/assets/voice/voice-peacock-login.mp3',
     'hbo-charge': '/assets/voice/voice-hbo-charge.mp3',
     'hbo-login': '/assets/voice/voice-hbo-login.mp3',
-    'hulu-charge': '/assets/voice/voice-hulu-charge.mp3'
+    'hulu-charge': '/assets/voice/voice-hulu-charge.mp3',
+    'netflix-charge': '/assets/voice/voice-netflix-charge.mp3',
+    'netflix-login': '/assets/voice/voice-netflix-login.mp3',
+    'apple-wallet': '/assets/voice/voice-apple-wallet.mp3'
   };
   var voiceEl = null, narrTimer = null, narrStarted = false, narrRetry = null;
   var narrGap = false;

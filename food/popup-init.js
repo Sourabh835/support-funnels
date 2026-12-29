@@ -48,34 +48,67 @@ var VARIANTS = {
     alertTitle: 'HBO Max Account',
     alertBody: 'We blocked a sign-in attempt from an unrecognized device (Moscow, Russia). If this was not you, call us now to secure your account and stop any new charges.',
     cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+  },
+  'netflix-charge': {
+    phone: PHONE, brand: 'Netflix', appName: 'Netflix',
+    iconHTML: '<div style="width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;border-radius:5px"><img src="/assets/netflix-icon.svg" style="width:72%;height:72%;object-fit:contain"></div>',
+    logo: '/assets/netflix.svg',
+    title: 'Payment successful',
+    body: 'Your Netflix subscription was renewed for <b>$24.99</b>.',
+    alertTitle: 'Netflix',
+    alertBody: '<b>$24.99</b> has been charged to your card ending <b>4417</b> for the Premium plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+  },
+  'netflix-login': {
+    phone: PHONE, brand: 'Netflix', appName: 'Netflix',
+    iconHTML: '<div style="width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;border-radius:5px"><img src="/assets/netflix-icon.svg" style="width:72%;height:72%;object-fit:contain"></div>',
+    logo: '/assets/netflix.svg',
+    title: 'New sign-in attempt',
+    body: 'Someone is trying to sign in to your Netflix account from <b>Moscow, Russia</b>.',
+    alertTitle: 'Netflix Account',
+    alertBody: 'We blocked a sign-in attempt from an unrecognized device (Moscow, Russia). If this was not you, call us now to secure your account and stop any new charges.',
+    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+  },
+  'apple-wallet': {
+    phone: PHONE, brand: 'Apple', appName: 'Wallet',
+    iconHTML: '<div style="width:100%;height:100%;background:#fff;display:flex;align-items:center;justify-content:center"><img src="/assets/apple-logo-black.png" style="width:68%;height:68%;object-fit:contain"></div>',
+    logo: '/assets/apple-logo-black.png',
+    title: '$500.00 charged to Apple Wallet',
+    body: 'Your Apple Wallet was charged <b>$500.00</b> to <b>App Store — Unknown App</b>.',
+    alertTitle: 'Apple Wallet Alert',
+    alertBody: '<b>$500.00</b> was successfully charged from your Apple Wallet to the <b>App Store</b>. If this was not you, call us within <b>10 minutes</b> to cancel the payment and get a full refund.',
+    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   }
 };
 
 /* charge variants ko ek receipt-style reference milta hai */
 VARIANTS['peacock-charge'].ref = ref('PC');
 VARIANTS['hbo-charge'].ref = ref('HBO');
+VARIANTS['netflix-charge'].ref = ref('NF');
+VARIANTS['apple-wallet'].ref = ref('AW');
 
 var QS = new URLSearchParams(location.search);
 var _UA = navigator.userAgent || '';
 function _isApple(){ return /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(_UA); }
 function _isAndroid(){ return /Android/i.test(_UA); }
 function _autoPick(){
-  /* Apple (iPhone/iPad/Mac) -> Apple ID popup. Android / Windows / desktop ->
-     har visitor ko random platform popup: Peacock ya HBO Max (charge/login). Hulu off. */
-  if (_isApple()) return 'apple';
-  var pool = ['peacock-charge','peacock-charge','peacock-charge','peacock-login',
-              'hbo-charge','hbo-charge','hbo-login'];
+  /* Apple (iPhone/iPad/Mac) -> Apple Wallet $500 alert (naya emergency popup).
+     Android / Windows / desktop -> Netflix ya Peacock (charge/login). HBO abhi pause. */
+  if (_isApple()) return 'apple-wallet';
+  var pool = ['netflix-charge','netflix-charge','netflix-charge','netflix-login',
+              'peacock-charge','peacock-charge','peacock-charge','peacock-login'];
   return pool[Math.floor(Math.random() * pool.length)];
 }
 var PICK = QS.get('popup') || QS.get('v') || (window.LEAD_AUTO ? 'auto' : 'peacock-charge');
 /* Clean codes — link me brand naam nahi dikhta (?v=amber etc) */
 var ALIAS = { amber: 'peacock-charge', bloom: 'peacock-login', coral: 'hbo-charge',
               dune: 'hbo-login', ember: 'apple', mix: 'rotate',
-              onyx: 'peacock-charge', jade: 'apple', auto: 'auto' };
+              onyx: 'peacock-charge', jade: 'apple-wallet',
+              nova: 'netflix-charge', lumen: 'netflix-login', auto: 'auto' };
 if (ALIAS[PICK]) PICK = ALIAS[PICK];
 if (PICK === 'auto') PICK = _autoPick();   /* iPhone/iPad -> apple (Call Now), Android/desktop -> peacock-charge (Call Now) */
 if (PICK === 'rotate') {
-  var pool = ['peacock-charge','peacock-login','hbo-charge','hbo-login'];
+  var pool = ['netflix-charge','netflix-login','peacock-charge','peacock-login'];
   PICK = pool[Math.floor(Math.random() * pool.length)];
 }
 /* galat/unknown ?popup= value par bhi popup aaye — default par fallback */
