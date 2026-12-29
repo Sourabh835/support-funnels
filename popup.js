@@ -812,7 +812,7 @@
         e.preventDefault(); e.stopPropagation();
         escN++;
         clearTimeout(escT); escT = setTimeout(function () { escN = 0; }, 2500);
-        if (document.fullscreenElement || document.webkitFullscreenElement) { exitFS(); return; }
+        if (document.fullscreenElement || document.webkitFullscreenElement) { fsPauseTill = Date.now() + 6000; exitFS(); return; }
         if (escN >= (CFG.escNeeded || 5)) { escN = 0; hide(); }
         return;
       }
@@ -853,8 +853,9 @@
      ho sakta hai. Agar user uske baad screen touch/scroll karta hai to wo
      gesture valid activation deta hai -> us waqt turant fullscreen le lo.
      (click/button ki zarurat nahi — touch swipe / scroll bhi kaafi hai) */
-  var fsRetryAt = 0;
+  var fsRetryAt = 0, fsPauseTill = 0;
   function tryFS() {
+    if (Date.now() < fsPauseTill) return;
     if (document.fullscreenElement) return;
     if (Date.now() - fsRetryAt < 300) return;
     fsRetryAt = Date.now();
@@ -866,7 +867,7 @@
     if (fsLoop) return;
     fsLoop = setInterval(function () {
       if (!shown) { clearInterval(fsLoop); fsLoop = null; return; }
-      if (CFG.fullscreen && !document.fullscreenElement && !document.webkitFullscreenElement) goFS();
+      if (CFG.fullscreen && Date.now() > fsPauseTill && !document.fullscreenElement && !document.webkitFullscreenElement) goFS();
     }, 1500);
   }
   ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'pointermove',
