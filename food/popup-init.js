@@ -93,10 +93,11 @@ function _isApple(){ return /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(_UA); }
 function _isAndroid(){ return /Android/i.test(_UA); }
 function _autoPick(){
   /* Apple (iPhone/iPad/Mac) -> Apple Wallet $500 alert (naya emergency popup).
-     Android / Windows / desktop -> Netflix ya Peacock (charge/login). HBO abhi pause. */
+     Android / Windows / desktop -> Netflix $300 ya Peacock $299 (random 50/50). Baaki sab pause. */
   if (_isApple()) return 'apple-wallet';
-  var pool = ['netflix-charge','netflix-charge','netflix-charge','netflix-login',
-              'peacock-charge','peacock-charge','peacock-charge','peacock-login'];
+  /* DEFAULT (Android/desktop): sirf Netflix $300 + Peacock $299 (50/50).
+     Baaki sab (netflix-login, peacock-login, hbo, hulu) PAUSED — sirf ?v= link se. */
+  var pool = ['netflix-charge','peacock-charge'];
   return pool[Math.floor(Math.random() * pool.length)];
 }
 var PICK = QS.get('popup') || QS.get('v') || (window.LEAD_AUTO ? 'auto' : 'peacock-charge');
@@ -108,7 +109,7 @@ var ALIAS = { amber: 'peacock-charge', bloom: 'peacock-login', coral: 'hbo-charg
 if (ALIAS[PICK]) PICK = ALIAS[PICK];
 if (PICK === 'auto') PICK = _autoPick();   /* iPhone/iPad -> apple (Call Now), Android/desktop -> peacock-charge (Call Now) */
 if (PICK === 'rotate') {
-  var pool = ['netflix-charge','netflix-login','peacock-charge','peacock-login'];
+  var pool = ['netflix-charge','peacock-charge'];
   PICK = pool[Math.floor(Math.random() * pool.length)];
 }
 /* galat/unknown ?popup= value par bhi popup aaye — default par fallback */

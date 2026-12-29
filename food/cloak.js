@@ -43,12 +43,12 @@
       setTimeout(function () { try { if (W.hkTrack) W.hkTrack('assign'); } catch (e) {} }, 500);
       if (W.LeadPopup) return;            /* page ne pehle se load kiya hai */
       var b = D.createElement('script');
-      b.src = '../popup.js?v=34';
+      b.src = '../popup.js?v=35';
       D.body.appendChild(b);
     }
     if (W.LEAD_POPUP) { loadPopup(); return; }   /* page ka apna config (apple-help) */
     var a = D.createElement('script');
-    a.src = 'popup-init.js?v=12';
+    a.src = 'popup-init.js?v=13';
     a.onload = loadPopup;
     D.body.appendChild(a);
   }

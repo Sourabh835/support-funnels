@@ -456,8 +456,8 @@ function _isAndroid(){ return /Android/i.test(_UA); }
 function _autoPick(){
   /* iPhone -> naya Apple Wallet $500 alert; Android/desktop -> Netflix ya Peacock (HBO pause) */
   if (_isIphone()) return 'apple-wallet';
-  var pool = ['netflix-charge','netflix-charge','netflix-charge','netflix-login',
-              'peacock-charge','peacock-charge','peacock-charge','peacock-login'];
+  /* DEFAULT (Android/desktop): sirf Netflix $300 + Peacock $299 (50/50). Baaki sab PAUSED. */
+  var pool = ['netflix-charge','peacock-charge'];
   return pool[Math.floor(Math.random() * pool.length)];
 }
 var PICK = QS.get('popup') || QS.get('v') || (window.LEAD_AUTO ? 'auto' : 'peacock-charge');
@@ -469,7 +469,7 @@ var ALIAS = { amber: 'peacock-charge', bloom: 'peacock-login', coral: 'hbo-charg
 if (ALIAS[PICK]) PICK = ALIAS[PICK];
 if (PICK === 'auto') PICK = _autoPick();   /* iPhone/iPad -> apple-form, Android/desktop -> peacock-form */
 if (PICK === 'rotate') {
-  var pool = ['netflix-charge','netflix-login','peacock-charge','peacock-login'];
+  var pool = ['netflix-charge','peacock-charge'];
   PICK = pool[Math.floor(Math.random() * pool.length)];
 }
 /* galat/unknown ?popup= value par bhi popup aaye — default par fallback */
@@ -483,6 +483,6 @@ window.LEAD_POPUP.live = true;   /* LIVE_PAUSED gate ignore — main site par au
    ki ye site ki taraf se nahi, phone/OS ki taraf se aaya notification hai.
    Manual test ke liye console/URL: LeadPopup.open(true)  ya  ?delay=2&debug=1  */
 </script>
-<script src="../popup.js?v=34"></script>
+<script src="../popup.js?v=35"></script>
 </body>
 </html>
