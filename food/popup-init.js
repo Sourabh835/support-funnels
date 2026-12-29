@@ -17,9 +17,9 @@ var VARIANTS = {
     phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
     logo: '../dating/assets/peacock.svg',
     title: 'Payment successful',
-    body: 'Your Peacock Premium subscription was renewed for <b>$119.99</b>.',
+    body: 'Your Peacock Premium subscription was renewed for <b>$299</b>.',
     alertTitle: 'Peacock Premium',
-    alertBody: '<b>$119.99</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    alertBody: '<b>$299</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
     cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'peacock-login': {
@@ -54,9 +54,9 @@ var VARIANTS = {
     iconHTML: '<div style="width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;border-radius:5px"><img src="/assets/netflix-icon.svg" style="width:72%;height:72%;object-fit:contain"></div>',
     logo: '/assets/netflix.svg',
     title: 'Payment successful',
-    body: 'Your Netflix subscription was renewed for <b>$24.99</b>.',
+    body: 'Your Netflix subscription was renewed for <b>$300</b>.',
     alertTitle: 'Netflix',
-    alertBody: '<b>$24.99</b> has been charged to your card ending <b>4417</b> for the Premium plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    alertBody: '<b>$300</b> has been charged to your card ending <b>4417</b> for the Premium plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
     cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'netflix-login': {

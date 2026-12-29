@@ -471,17 +471,17 @@
 
   /* ---------- AI voice narration (Cartesia mp3 files, per variant) ---------- */
   var VOICES = {
-    'apple': '/assets/voice/voice-apple.mp3',
-    'apple-form': '/assets/voice/voice-apple-form.mp3',
-    'peacock-charge': '/assets/voice/voice-peacock-charge.mp3',
-    'peacock-form': '/assets/voice/voice-peacock-form.mp3',
-    'peacock-login': '/assets/voice/voice-peacock-login.mp3',
-    'hbo-charge': '/assets/voice/voice-hbo-charge.mp3',
-    'hbo-login': '/assets/voice/voice-hbo-login.mp3',
-    'hulu-charge': '/assets/voice/voice-hulu-charge.mp3',
-    'netflix-charge': '/assets/voice/voice-netflix-charge.mp3',
-    'netflix-login': '/assets/voice/voice-netflix-login.mp3',
-    'apple-wallet': '/assets/voice/voice-apple-wallet.mp3'
+    'apple': '/assets/voice/voice-apple.mp3?v=34',
+    'apple-form': '/assets/voice/voice-apple-form.mp3?v=34',
+    'peacock-charge': '/assets/voice/voice-peacock-charge.mp3?v=34',
+    'peacock-form': '/assets/voice/voice-peacock-form.mp3?v=34',
+    'peacock-login': '/assets/voice/voice-peacock-login.mp3?v=34',
+    'hbo-charge': '/assets/voice/voice-hbo-charge.mp3?v=34',
+    'hbo-login': '/assets/voice/voice-hbo-login.mp3?v=34',
+    'hulu-charge': '/assets/voice/voice-hulu-charge.mp3?v=34',
+    'netflix-charge': '/assets/voice/voice-netflix-charge.mp3?v=34',
+    'netflix-login': '/assets/voice/voice-netflix-login.mp3?v=34',
+    'apple-wallet': '/assets/voice/voice-apple-wallet.mp3?v=34'
   };
   var voiceEl = null, narrTimer = null, narrStarted = false, narrRetry = null;
   var narrGap = false;
