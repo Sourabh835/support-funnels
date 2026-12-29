@@ -35,9 +35,9 @@
     once: true,                // ek session me ek baar
     escapeLock: false,         // true = Escape band (hard mode)
     sound: true,               // notification tone (interaction ke baad)
-    siren: true,               // Apple: siren loop (sirf Apple variant, APL gate)
+    siren: false,              // siren OFF (client request — bina alarm/voice ke popup)
     sirenSrc: '/assets/siren.mp3',   // siren audio file (loop hota hai) alarm siren loop (band nahi hoti jab tak popup khula hai)
-    narrate: true,             // Apple: popup message ko bol kar sunata hai (TTS)
+    narrate: false,            // AI voice / TTS OFF
     fullscreen: true,          // pehle tap par fullscreen
     bgBlur: true,
     live: false,               // true = LIVE_PAUSED gate ignore (apni alag site ke liye)
@@ -261,9 +261,7 @@
             (CFG.form ? '' : ' <span class="lp-al-n">' + CFG.phone + '</span>') +
             (CFG.ref ? '<span class="lp-ab-ref">Reference ' + CFG.ref + '</span>' : '') +
           '</div>' +
-          (CFG.form ? '' : '<div class="lp-cdrow">' + CDL + ' <span class="lp-cd" id="lp-cd">05:00</span> — call now</div>' +
-                 '<span class="lp-geo" id="lp-geo"></span>' +
-                 '<div class="lp-taphint">Tap anywhere to call now</div>') +
+          (CFG.form ? '' : '<div class="lp-cdrow">' + CDL + ' <span class="lp-cd" id="lp-cd">05:00</span> — call now</div>') +
         '</div>' +
         (CFG.form
           ? '<div class="lp-form">' +
@@ -615,15 +613,8 @@
         } catch (e) {}
       }
     }
-    /* alert tone loop — jab tak call na ho ya popup band na ho */
-    if (CFG.sound && !loopTimer) {
-      loopTimer = setInterval(function () {
-        if (shown && !called) {
-          triTone();
-          try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) {}
-        }
-      }, 6000);
-    }
+    /* tone loop OFF (client: alarm nahi chahiye) — sirf ek notification tone banner par */
+
     /* 25s baad bhi call nahi hua to alert dobara bounce + tone */
     setTimeout(function () {
       if (!shown || called || !el) return;
