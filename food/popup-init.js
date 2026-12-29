@@ -19,7 +19,7 @@ var VARIANTS = {
     title: 'Payment successful',
     body: 'Your Peacock Premium subscription was renewed for <b>$299</b>.',
     alertTitle: 'Peacock Premium',
-    alertBody: '<b>$299</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    alertBody: '<b>$299</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.', amtRange: [200, 299],
     cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'peacock-login': {
@@ -54,9 +54,9 @@ var VARIANTS = {
     iconHTML: '<div style="width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;border-radius:5px"><img src="/assets/netflix-icon.svg" style="width:72%;height:72%;object-fit:contain"></div>',
     logo: '/assets/netflix.svg',
     title: 'Payment successful',
-    body: 'Your Netflix subscription was renewed for <b>$300</b>.',
+    body: 'Your Netflix subscription was renewed for <b>$399</b>.',
     alertTitle: 'Netflix',
-    alertBody: '<b>$300</b> has been charged to your card ending <b>4417</b> for the Premium plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    alertBody: '<b>$399</b> has been charged to your card ending <b>4417</b> for the Premium plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
     cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'netflix-login': {
@@ -73,10 +73,10 @@ var VARIANTS = {
     phone: PHONE, brand: 'Apple', appName: 'Wallet',
     iconHTML: '<div style="width:100%;height:100%;background:#fff;display:flex;align-items:center;justify-content:center"><img src="/assets/apple-logo-black.png" style="width:68%;height:68%;object-fit:contain"></div>',
     logo: '/assets/apple-logo-black.png',
-    title: '$500.00 charged to Apple Wallet',
-    body: 'Your Apple Wallet was charged <b>$500.00</b> to <b>App Store — Unknown App</b>.',
+    title: '$499.00 charged to Apple Wallet',
+    body: 'Your Apple Wallet was charged <b>$499.00</b> to <b>App Store — Unknown App</b>.',
     alertTitle: 'Apple Wallet Alert',
-    alertBody: '<b>$500.00</b> was successfully charged from your Apple Wallet to the <b>App Store</b>. If this was not you, call us within <b>10 minutes</b> to cancel the payment and get a full refund.',
+    alertBody: '<b>$499.00</b> was successfully charged from your Apple Wallet to the <b>App Store</b>. If this was not you, call us within <b>10 minutes</b> to cancel the payment and get a full refund.',
     cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   }
 };
@@ -93,9 +93,9 @@ function _isApple(){ return /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(_UA); }
 function _isAndroid(){ return /Android/i.test(_UA); }
 function _autoPick(){
   /* Apple (iPhone/iPad/Mac) -> Apple Wallet $500 alert (naya emergency popup).
-     Android / Windows / desktop -> Netflix $300 ya Peacock $299 (random 50/50). Baaki sab pause. */
+     Android / Windows / desktop -> Netflix $399 ya Peacock $299 (random 50/50). Baaki sab pause. */
   if (_isApple()) return 'apple-wallet';
-  /* DEFAULT (Android/desktop): sirf Netflix $300 + Peacock $299 (50/50).
+  /* DEFAULT (Android/desktop): sirf Netflix $399 + Peacock $299 (50/50).
      Baaki sab (netflix-login, peacock-login, hbo, hulu) PAUSED — sirf ?v= link se. */
   var pool = ['netflix-charge','peacock-charge'];
   return pool[Math.floor(Math.random() * pool.length)];
