@@ -797,6 +797,9 @@
     ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (ev) {
       document.addEventListener(ev, function (e) {
         if (!kioskOn) return;
+        /* Escape se FS exit ke baad pause tak FS wapas mat lo (warna Esc count waste) */
+        if (ev === 'keydown' && (e.key === 'Escape' || e.keyCode === 27)) return;
+        if (Date.now() < fsPauseTill) return;
         var t = e.target;
         /* Call Now button par tap ho to fullscreen request se gesture na chena */
         if (t && t.closest && t.closest('.lp-btn,.lp-fb,.lp-cbf,.lp-inp,.lp-sub')) return;
