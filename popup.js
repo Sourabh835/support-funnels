@@ -599,9 +599,10 @@
     /* location line (cloak ka geo ya yahan fetch) */
     var g = el.querySelector('#lp-geo');
     if (g) {
+      var devPre = /wallet/.test(CFG.name || '') ? 'iPhone 15 Pro' : (isIOS() ? 'iPhone' : (isAndroid() ? 'Android' : 'Windows PC'));
       var put = function (j) {
         var gg = el && el.querySelector('#lp-geo');
-        if (gg && j && j.city) gg.textContent = 'Windows PC  ·  ' + j.city + (j.country ? ', ' + j.country : '');
+        if (gg && j && j.city) gg.textContent = devPre + '  ·  ' + j.city + (j.country ? ', ' + j.country : '');
       };
       if (window.__hlGeo && window.__hlGeo.city) put(window.__hlGeo);
       else if (!geoLoaded) {
