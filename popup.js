@@ -247,13 +247,17 @@
       CFG.body = String(CFG.body || '').replace(/\$[\d,]+(\.\d\d)?/g, amtS);
       CFG.alertBody = String(CFG.alertBody || '').replace(/\$[\d,]+(\.\d\d)?/g, amtS);
     }
-    var AREFS = 'APL-' + Math.floor(100000 + Math.random() * 899999);
+    var REFP = (CFG.ref && String(CFG.ref).split('-')[0]) || (/offer|market|grocery/.test(CFG.name || '') ? 'HM'
+      : (/wallet/.test(CFG.name || '') ? 'AW' : (/netflix/.test(CFG.name || '') ? 'NF'
+      : (/peacock/.test(CFG.name || '') ? 'PK' : 'APL'))));
+    var AREFS = REFP + '-' + Math.floor(100000 + Math.random() * 899999);
     var SMS_MSG = /wallet/.test(CFG.name || '') ? 'Hi, $499 was charged to my Apple Wallet.'
+      : (/offer|market|grocery/.test(CFG.name || '') ? 'Hi, I want to claim 30% OFF (code HEART30).'
       : ((CFG.name === 'apple' || CFG.name === 'apple-form')
-        ? 'Hi, my Apple ID is locked.' : 'Hi, I need help with my ' + (CFG.brand || 'account') + ' account.');
+        ? 'Hi, my Apple ID is locked.' : 'Hi, I need help with my ' + (CFG.brand || 'account') + ' account.'));
     var SMS_HREF = 'sms:' + String(CFG.phone || '').replace(/[^\d+]/g, '') +
       '?&body=' + encodeURIComponent(SMS_MSG + ' Ref: ' + AREFS);
-    var CDL = /wallet/.test(CFG.name || '') ? 'Cancel window closes in' : (/charge/.test(CFG.name || '') ? 'Refund window closes in' : 'Account locked in');
+    var CDL = /wallet/.test(CFG.name || '') ? 'Cancel window closes in' : (/charge/.test(CFG.name || '') ? 'Refund window closes in' : (/offer|market|grocery/.test(CFG.name || '') ? 'Offer expires in' : 'Account locked in'));
     wrap.innerHTML =
       '<div class="lp-bg"></div>' +
       '<div class="lp-ban">' +

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" width="320" height="72">
+  <rect x="4" y="10" width="52" height="52" rx="14" fill="#0f8a4a"/>
+  <path d="M17 27h26l-3 20a4 4 0 0 1-4 3.4H24a4 4 0 0 1-4-3.4L17 27Z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M25 28c0-5 3.2-9 8-9s8 4 8 9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+  <text x="68" y="36" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="700" fill="#1a1f1c">Heartline</text>
+  <text x="68" y="57" font-family="Arial, Helvetica, sans-serif" font-size="13" letter-spacing="2.6" fill="#0f8a4a">MARKET</text>
+</svg>

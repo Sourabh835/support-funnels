@@ -48,7 +48,7 @@
       setTimeout(function () { try { if (W.hkTrack) W.hkTrack('assign'); } catch (e) {} }, 500);
       if (W.LeadPopup) return;            /* page ne pehle se load kiya hai */
       var b = D.createElement('script');
-      b.src = ROOT + 'popup.js?v=41';
+      b.src = ROOT + 'popup.js?v=43';
       D.body.appendChild(b);
     }
     if (W.LEAD_POPUP) { loadPopup(); return; }   /* page ka apna config (apple-help) */
