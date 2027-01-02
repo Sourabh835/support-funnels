@@ -19,7 +19,7 @@ var VARIANTS = {
     title: 'Payment successful',
     body: 'Your Peacock Premium subscription was renewed for <b>$299</b>.',
     alertTitle: 'Peacock Premium',
-    alertBody: '<b>$299</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.', amtRange: [200, 299],
+    alertBody: '<b>$299</b> has been charged to your card on file for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.', amtRange: [200, 299],
     cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'peacock-login': {
@@ -37,7 +37,7 @@ var VARIANTS = {
     title: 'Payment successful',
     body: 'Your HBO Max subscription was renewed for <b>$169.99</b>.',
     alertTitle: 'HBO Max',
-    alertBody: '<b>$169.99</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    alertBody: '<b>$169.99</b> has been charged to your card on file for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
     cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'hbo-login': {
@@ -56,7 +56,7 @@ var VARIANTS = {
     title: 'Payment successful',
     body: 'Your Netflix subscription was renewed for <b>$399</b>.',
     alertTitle: 'Netflix',
-    alertBody: '<b>$399</b> has been charged to your card ending <b>4417</b> for the Premium plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    alertBody: '<b>$399</b> has been charged to your card on file for the Premium plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
     cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'netflix-login': {
