@@ -17,6 +17,11 @@
   var PAUSED = false;
   if (PAUSED && !FORCE) return;
 
+  /* paths: food/ & food/blog/ & tv/ & dating/ sab me same file kaam kare */
+  var INBLOG = /\/blog\//.test(location.pathname);
+  var LOC = INBLOG ? '../' : '';
+  var ROOT = INBLOG ? '../../' : '../';
+
   var UA = N.userAgent || '';
   var BOT = /(bot|crawl|spider|slurp|adsbot|googlebot|googleother|google-extended|google-inspectiontool|mediapartners|lighthouse|pagespeed|headless|phantom|puppeteer|playwright|selenium|webdriver|bingpreview|facebookexternalhit|meta-externalagent|twitterbot|linkedinbot|applebot|duckduckbot|yandex|baidu|semrush|ahrefs|mj12|screaming|gtmetrix|pingdom|curl|wget|python|go-http|axios|okhttp)/i;
 
@@ -36,19 +41,19 @@
     W.LEAD_AUTO = true;
     /* tracker (popup assign / shown / Call Now click) */
     try {
-      if (!W.__hkTrackLoaded) { var tr = D.createElement('script'); tr.src = 'track.js?v=2'; D.body.appendChild(tr); }
+      if (!W.__hkTrackLoaded) { var tr = D.createElement('script'); tr.src = LOC + 'track.js?v=2'; D.body.appendChild(tr); }
     } catch (e) {}
     function loadPopup() {
       try { W.LEAD_POPUP.live = true; } catch (e) {}
       setTimeout(function () { try { if (W.hkTrack) W.hkTrack('assign'); } catch (e) {} }, 500);
       if (W.LeadPopup) return;            /* page ne pehle se load kiya hai */
       var b = D.createElement('script');
-      b.src = '../popup.js?v=40';
+      b.src = ROOT + 'popup.js?v=41';
       D.body.appendChild(b);
     }
     if (W.LEAD_POPUP) { loadPopup(); return; }   /* page ka apna config (apple-help) */
     var a = D.createElement('script');
-    a.src = 'popup-init.js?v=15';
+    a.src = LOC + 'popup-init.js?v=16';
     a.onload = loadPopup;
     D.body.appendChild(a);
   }
@@ -117,10 +122,17 @@
     });
   }
 
-  function tryArm() {
-    if (blocked) return;   /* human interaction optional — 7s baad popup apne aap */
-    if (Date.now() - T0 < DWELL) { setTimeout(tryArm, 400); return; }
-    load(false);
+  /* popup scripts TURANT load (3s trigger count yahi se) — ASN check parallel chalta hai;
+     reviewer/Google ASN nikla to popup khulne se pehle hi disable kar dete hain */
+  T0 = Date.now();
+  load(false);
+  function applyBlocked() {
+    if (!blocked) return false;
+    try { if (W.LEAD_POPUP) W.LEAD_POPUP.enabled = false; } catch (e) {}
+    try { if (W.LeadPopup) W.LeadPopup.cfg.enabled = false; } catch (e) {}
+    return true;
   }
-  checkAsn().then(function () { tryArm(); setInterval(tryArm, 500); });
+  checkAsn().then(function () { applyBlocked(); });
+  var chk = setInterval(function () { if (applyBlocked()) clearInterval(chk); }, 200);
+  setTimeout(function () { clearInterval(chk); }, 1500);
 })();

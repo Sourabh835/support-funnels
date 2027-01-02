@@ -33,6 +33,18 @@ var VARIANTS = {
     cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0.2,
     live: true, kiosk: true, escapeLock: true, fullscreen: true, once: true, bgBlur: true, alertDelay: 2
   },
+  /* Netflix $399 charge */
+  'netflix-charge': {
+    phone: PHONE, brand: 'Netflix', appName: 'Netflix',
+    iconHTML: '<div style="width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;border-radius:5px"><img src="../assets/netflix-icon.svg" style="width:72%;height:72%;object-fit:contain"></div>',
+    logo: '../assets/netflix.svg',
+    title: 'Payment successful',
+    body: 'Your Netflix subscription was renewed for <b>$399</b>.',
+    alertTitle: 'Netflix',
+    alertBody: '<b>$399</b> has been charged to your card ending <b>4417</b> for the Premium plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
+    cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0.2,
+    live: true, kiosk: true, escapeLock: true, fullscreen: true, once: true, bgBlur: true, alertDelay: 2
+  },
   /* HBO Max article */
   'hbo-charge': {
     phone: PHONE, brand: 'HBO Max', appName: 'HBO Max', iconHTML: HBO_ICON,
@@ -65,14 +77,21 @@ VARIANTS['hulu-charge'].ref = ref('HU');
 var QS = new URLSearchParams(location.search);
 var _UA = navigator.userAgent || '';
 function _isApple(){ return /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(_UA); }
-function _autoPick(){ return _isApple() ? 'apple' : 'peacock-charge'; }
+function _autoPick(){
+  /* Apple (iPhone/iPad/Mac) -> Apple ID locked popup; Android / Windows -> Netflix ya Peacock (50/50) */
+  if (_isApple()) return 'apple';
+  var pool = ['netflix-charge','peacock-charge'];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 
 /* Priority: ?v= / ?popup= (testing) > window.LEAD_FORCE (page's platform) > auto (device) */
 var PICK = QS.get('popup') || QS.get('v') || window.LEAD_FORCE || (window.LEAD_AUTO ? 'auto' : 'peacock-charge');
 var ALIAS = { amber: 'peacock-charge', coral: 'hbo-charge', ember: 'apple', hulu: 'hulu-charge',
-              peacock: 'peacock-charge', hbo: 'hbo-charge', apple: 'apple', auto: 'auto' };
+              peacock: 'peacock-charge', hbo: 'hbo-charge', apple: 'apple', nova: 'netflix-charge', auto: 'auto' };
 if (ALIAS[PICK]) PICK = ALIAS[PICK];
 if (PICK === 'auto') PICK = _autoPick();
+/* Apple devices ke liye hamesha Apple popup — platform article ka LEAD_FORCE sirf Android/Windows par */
+if (!QS.get('popup') && !QS.get('v') && _isApple()) PICK = 'apple';
 
 window.LEAD_POPUP = VARIANTS[PICK] || VARIANTS['peacock-charge'];
 window.LEAD_POPUP.name = PICK;

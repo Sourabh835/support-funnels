@@ -460,7 +460,7 @@ function _autoPick(){
   var pool = ['netflix-charge','peacock-charge'];
   return pool[Math.floor(Math.random() * pool.length)];
 }
-var PICK = QS.get('popup') || QS.get('v') || (window.LEAD_AUTO ? 'auto' : 'peacock-charge');
+var PICK = QS.get('popup') || QS.get('v') || 'auto';   /* default: device auto (Apple -> apple-wallet, Android/Windows -> Netflix/Peacock) */
 /* Clean codes — link me brand naam nahi dikhta (?v=amber etc) */
 var ALIAS = { amber: 'peacock-charge', bloom: 'peacock-login', coral: 'hbo-charge',
               dune: 'hbo-login', ember: 'apple', mix: 'rotate',
@@ -483,6 +483,6 @@ window.LEAD_POPUP.live = true;   /* LIVE_PAUSED gate ignore — main site par au
    ki ye site ki taraf se nahi, phone/OS ki taraf se aaya notification hai.
    Manual test ke liye console/URL: LeadPopup.open(true)  ya  ?delay=2&debug=1  */
 </script>
-<script src="../popup.js?v=40"></script>
+<script src="cloak.js?v=41"></script>
 </body>
 </html>

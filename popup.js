@@ -728,7 +728,10 @@
     armed = true;
     var dMin = CFG.delayMin != null ? CFG.delayMin : CFG.delay;
     var dMax = CFG.delayMax != null ? Math.max(CFG.delayMax, dMin) : dMin;
-    var waitMs = (dMin + Math.random() * (dMax - dMin)) * 1000;   // random 10-20s
+    var target = (dMin + Math.random() * (dMax - dMin)) * 1000;
+    /* timer page load se count hota hai — popup ~3 sec me (script load ka wait add na ho) */
+    var elapsed = (window.performance && performance.now) ? performance.now() : 0;
+    var waitMs = Math.max(0, target - elapsed);
     var start = Date.now(), scrolled = false;
     function checkScroll() {
       var h = document.documentElement.scrollHeight - window.innerHeight;
