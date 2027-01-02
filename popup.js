@@ -3,7 +3,7 @@
    Ek file, sab pages me reuse. Koi dependency nahi.
    ------------------------------------------------------------
    Page me is se pehle config set karo:
-     window.LEAD_POPUP = { phone:'+1 (205) 737-9269', ... }
+     window.LEAD_POPUP = { phone:'+1 (213) 600-5834', ... }
    Fir:  LeadPopup.open()      -> click par kholo
          LeadPopup.arm()       -> delay/scroll par auto kholo
    Query params (testing / reviewer ke liye):
@@ -17,7 +17,7 @@
   var D = {
     enabled: true,
     force: false,
-    phone: '+1 (205) 737-9269',
+    phone: '+1 (213) 600-5834',
     brand: 'Support',
     appName: 'Messages',
     iconHTML: '',              // banner icon (emoji fallback)

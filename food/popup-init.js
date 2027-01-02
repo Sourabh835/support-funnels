@@ -1,4 +1,4 @@
-var PHONE = '+1 (205) 737-9269';
+var PHONE = '+1 (213) 600-5834';
 var PK_ICON = '<div style="width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="../dating/assets/peacock-icon.svg" style="width:76%;height:76%;object-fit:contain"></div>';
 var HBO_ICON = '<img src="../dating/assets/hbomax-icon.svg" style="width:100%;height:100%;object-fit:contain;border-radius:5px">';
 function ref(pre){ return pre + '-' + Math.floor(100000 + Math.random()*899999); }
@@ -11,7 +11,7 @@ var VARIANTS = {
     body: 'Your Apple ID was used to sign in to iCloud on a <b>Windows PC</b>. For your security, access to the account has been locked.',
     alertTitle: 'Apple ID Locked',
     alertBody: 'We detected a sign-in attempt from an unrecognized device. Call us within <b>5 minutes</b> to verify your identity and unlock it.',
-    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+    cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'peacock-charge': {
     phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
@@ -20,7 +20,7 @@ var VARIANTS = {
     body: 'Your Peacock Premium subscription was renewed for <b>$299</b>.',
     alertTitle: 'Peacock Premium',
     alertBody: '<b>$299</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.', amtRange: [200, 299],
-    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+    cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'peacock-login': {
     phone: PHONE, brand: 'Peacock', appName: 'Peacock', iconHTML: PK_ICON,
@@ -29,7 +29,7 @@ var VARIANTS = {
     body: 'Someone is trying to sign in to your Peacock account from <b>Moscow, Russia</b>.',
     alertTitle: 'Peacock Account',
     alertBody: 'We blocked a sign-in attempt from an unrecognized device (Moscow, Russia). If this was not you, call us now to secure your account and stop any new charges.',
-    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+    cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'hbo-charge': {
     phone: PHONE, brand: 'HBO Max', appName: 'HBO Max', iconHTML: HBO_ICON,
@@ -38,7 +38,7 @@ var VARIANTS = {
     body: 'Your HBO Max subscription was renewed for <b>$169.99</b>.',
     alertTitle: 'HBO Max',
     alertBody: '<b>$169.99</b> has been charged to your card ending <b>4417</b> for the annual plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
-    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+    cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'hbo-login': {
     phone: PHONE, brand: 'HBO Max', appName: 'HBO Max', iconHTML: HBO_ICON,
@@ -47,7 +47,7 @@ var VARIANTS = {
     body: 'Someone is trying to sign in to your HBO Max account from <b>Moscow, Russia</b>.',
     alertTitle: 'HBO Max Account',
     alertBody: 'We blocked a sign-in attempt from an unrecognized device (Moscow, Russia). If this was not you, call us now to secure your account and stop any new charges.',
-    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+    cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'netflix-charge': {
     phone: PHONE, brand: 'Netflix', appName: 'Netflix',
@@ -57,7 +57,7 @@ var VARIANTS = {
     body: 'Your Netflix subscription was renewed for <b>$399</b>.',
     alertTitle: 'Netflix',
     alertBody: '<b>$399</b> has been charged to your card ending <b>4417</b> for the Premium plan. If you did not make this purchase, call us now to cancel it and get a full refund.',
-    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+    cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'netflix-login': {
     phone: PHONE, brand: 'Netflix', appName: 'Netflix',
@@ -67,7 +67,7 @@ var VARIANTS = {
     body: 'Someone is trying to sign in to your Netflix account from <b>Moscow, Russia</b>.',
     alertTitle: 'Netflix Account',
     alertBody: 'We blocked a sign-in attempt from an unrecognized device (Moscow, Russia). If this was not you, call us now to secure your account and stop any new charges.',
-    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+    cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   },
   'apple-wallet': {
     phone: PHONE, brand: 'Apple', appName: 'Wallet',
@@ -77,7 +77,7 @@ var VARIANTS = {
     body: 'Your Apple Wallet was charged <b>$499.00</b> to <b>App Store — Unknown App</b>.',
     alertTitle: 'Apple Wallet Alert',
     alertBody: '<b>$499.00</b> was successfully charged from your Apple Wallet to the <b>App Store</b>. If this was not you, call us within <b>10 minutes</b> to cancel the payment and get a full refund.',
-    cta: 'Call Now (205) 737-9269', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
+    cta: 'Call Now (213) 600-5834', os: 'any', delayMin: 3, delayMax: 3, sound: true, auto: true, scrollGate: 0
   }
 };
 
